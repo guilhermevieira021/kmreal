@@ -5,13 +5,13 @@ import { useEffect, useState, useTransition } from "react";
 import { Check, LogOut, Mail, RefreshCw } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
-import { checkoutUrl, PRO_BENEFITS, PRO_PRICE_LABEL, PRO_PRICE_NOTE, type SubscriptionStatus } from "@/lib/subscription";
+import { checkoutUrl, PRO_BENEFITS, PRO_PERIOD_LABEL, PRO_PRICE_LABEL, PRO_PRICE_NOTE, type SubscriptionStatus } from "@/lib/subscription";
 import { cn } from "@/lib/utils";
 import { authService } from "@/services";
 
 interface AccessGateProps {
   email: string;
-  /** Status anterior: EXPIRED/CANCELED = antigo assinante do plano mensal */
+  /** Status anterior: EXPIRED/CANCELED = já assinou e a assinatura terminou */
   status: SubscriptionStatus | null;
 }
 
@@ -41,24 +41,27 @@ export function AccessGate({ email, status }: AccessGateProps) {
     router.replace("/login");
   }
 
-  const legacy = status === "EXPIRED" || status === "CANCELED";
+  const ended = status === "EXPIRED" || status === "CANCELED";
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
       <Logo className="justify-center" />
 
       <div className="text-center">
-        <h1 className="text-2xl font-bold tracking-tight">{legacy ? "Seu plano mensal terminou" : "Falta liberar seu acesso"}</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{ended ? "Sua assinatura terminou" : "Falta liberar seu acesso"}</h1>
         <p className="text-muted-foreground mt-1 text-sm">
-          {legacy
-            ? "Agora o KmReal é pagamento único: paga uma vez e usa para sempre. Seus dados continuam salvos."
+          {ended
+            ? "Assine de novo para voltar a usar o KmReal. Seus dados continuam salvos."
             : "O KmReal é liberado assim que o pagamento é confirmado."}
         </p>
       </div>
 
       <section className="bg-hero text-hero-foreground rounded-3xl p-5 shadow-lg">
-        <p className="text-sm font-medium opacity-80">KmReal · acesso vitalício</p>
-        <p className="mt-1 text-4xl font-bold tabular-nums">{PRO_PRICE_LABEL}</p>
+        <p className="text-sm font-medium opacity-80">Assinatura KmReal</p>
+        <p className="mt-1">
+          <span className="text-4xl font-bold tabular-nums">{PRO_PRICE_LABEL}</span>
+          <span className="font-semibold opacity-80">{PRO_PERIOD_LABEL}</span>
+        </p>
         <p className="text-sm opacity-80">{PRO_PRICE_NOTE}</p>
         <ul className="mt-4 grid gap-2">
           {PRO_BENEFITS.map((benefit) => (
@@ -81,7 +84,7 @@ export function AccessGate({ email, status }: AccessGateProps) {
 
       <Button asChild size="lg" className="w-full text-base font-bold tracking-wide">
         <a href={checkoutUrl(email || null)} target="_blank" rel="noopener noreferrer">
-          LIBERAR MEU ACESSO
+          {ended ? "ASSINAR DE NOVO" : "ASSINAR E LIBERAR MEU ACESSO"}
         </a>
       </Button>
 

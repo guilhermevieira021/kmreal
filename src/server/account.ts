@@ -34,7 +34,7 @@ export async function registerUser(input: { name: string; email: string; passwor
       },
       select: { id: true, name: true, email: true },
     });
-    // Vincula a compra (pagamento → cadastro) e libera o acesso vitalício.
+    // Vincula o pagamento (checkout → cadastro) e libera os 30 dias pagos.
     await claimPendingPurchases(user.id, user.email);
     return user;
   } catch (error) {

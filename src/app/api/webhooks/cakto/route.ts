@@ -7,8 +7,7 @@ import { applyCaktoEvent, classifyCaktoEvent, secretMatches } from "@/server/sub
 /**
  * Webhook da Cakto. Formato: { secret, event, data: { id, status, customer: { email }, subscription? } }
  *
- *   purchase_approved                          → acesso vitalício (compra única de R$ 37,90; exige status "paid")
- *   subscription_renewed                       → +30 dias (assinantes do antigo plano mensal)
+ *   purchase_approved / subscription_renewed  → +30 dias de acesso (assinatura R$ 37,90/mês; exige status "paid")
  *   subscription_canceled                      → cancelada; PRO segue até o fim do período pago
  *   refund / chargeback                        → PRO removido na hora
  *   demais (pix_gerado, boleto_gerado, purchase_refused, checkout_abandonment...) → 200 "ignored"

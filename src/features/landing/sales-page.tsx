@@ -9,7 +9,7 @@ import {
   Fuel,
   Gauge,
   HeartPulse,
-  Infinity as InfinityIcon,
+  RefreshCcw,
   Lock,
   Medal,
   ShieldCheck,
@@ -23,7 +23,7 @@ import {
 import { Logo } from "@/components/shared/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { formatCurrency, formatCurrencyPerKm } from "@/lib/format";
-import { PRO_PRICE_LABEL, PRO_PRICE_NOTE } from "@/lib/subscription";
+import { PRO_PERIOD_LABEL, PRO_PRICE_LABEL, PRO_PRICE_NOTE } from "@/lib/subscription";
 import { cn } from "@/lib/utils";
 import { EXAMPLE, FAQ, GUARANTEE_DAYS, PROOF_NUMBERS, SUPPORT_URL, TESTIMONIALS } from "./content";
 import { CheckoutLink, MetaPixel } from "./tracking";
@@ -33,7 +33,7 @@ const ctaClass = cn(
   "h-auto min-h-14 w-full px-6 py-4 text-base font-bold tracking-wide whitespace-normal shadow-lg sm:w-auto",
 );
 
-function Cta({ label = `QUERO MEU ACESSO POR ${PRO_PRICE_LABEL}`, className }: { label?: string; className?: string }) {
+function Cta({ label = `QUERO ASSINAR POR ${PRO_PRICE_LABEL}${PRO_PERIOD_LABEL.toUpperCase()}`, className }: { label?: string; className?: string }) {
   return (
     <div className={cn("grid justify-items-center gap-2", className)}>
       <CheckoutLink className={ctaClass}>
@@ -41,7 +41,7 @@ function Cta({ label = `QUERO MEU ACESSO POR ${PRO_PRICE_LABEL}`, className }: {
       </CheckoutLink>
       <p className="text-muted-foreground flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-medium">
         <span className="flex items-center gap-1">
-          <InfinityIcon className="size-3.5" /> Pagamento único
+          <RefreshCcw className="size-3.5" /> Cancele quando quiser
         </span>
         <span className="flex items-center gap-1">
           <ShieldCheck className="size-3.5" /> Garantia de {GUARANTEE_DAYS} dias
@@ -323,8 +323,11 @@ export function SalesPage() {
         <section id="oferta" className="scroll-mt-16 px-4 pb-14">
           <div className="bg-card mx-auto max-w-xl rounded-[2rem] border-2 border-primary p-6 text-center shadow-2xl sm:p-8">
             <p className="text-primary-strong text-sm font-bold tracking-wide uppercase">Acesso completo ao KmReal</p>
-            <p className="text-muted-foreground mt-4 text-sm">Um único frete mal calculado custa mais do que isso.</p>
-            <p className="mt-2 text-5xl font-extrabold tracking-tight tabular-nums">{PRO_PRICE_LABEL}</p>
+            <p className="text-muted-foreground mt-4 text-sm">Um único frete mal calculado custa mais do que um mês de KmReal.</p>
+            <p className="mt-2">
+              <span className="text-5xl font-extrabold tracking-tight tabular-nums">{PRO_PRICE_LABEL}</span>
+              <span className="text-muted-foreground text-xl font-bold">{PRO_PERIOD_LABEL}</span>
+            </p>
             <p className="text-muted-foreground mt-1 font-medium">{PRO_PRICE_NOTE}</p>
             <ul className="mx-auto mt-6 grid max-w-sm gap-2.5 text-left">
               {[
@@ -333,7 +336,7 @@ export function SalesPage() {
                 "Simulador de frete antes de aceitar a carga",
                 "Saúde financeira, alertas e ranking de veículos",
                 "Manutenção, desgaste e relatórios em PDF",
-                "Sem mensalidade: paga uma vez, usa para sempre",
+                "Sem fidelidade: cancele quando quiser",
                 "Atualizações incluídas",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5 text-[15px]">
@@ -344,9 +347,9 @@ export function SalesPage() {
                 </li>
               ))}
             </ul>
-            <Cta label="LIBERAR MEU ACESSO AGORA" className="mt-8" />
+            <Cta label="ASSINAR E LIBERAR MEU ACESSO" className="mt-8" />
             <p className="text-muted-foreground mt-4 text-xs">
-              Depois do pagamento, crie sua senha com o mesmo e-mail da compra e entre na hora.
+              Depois do pagamento, crie sua senha com o mesmo e-mail da compra e entre na hora. Renovação mensal automática.
             </p>
           </div>
         </section>
@@ -407,7 +410,7 @@ export function SalesPage() {
       {/* CTA fixo no celular */}
       <div className="bg-background/95 fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden">
         <CheckoutLink className={cn(buttonVariants({ size: "lg" }), "w-full font-bold")}>
-          QUERO MEU ACESSO · {PRO_PRICE_LABEL}
+          ASSINAR · {PRO_PRICE_LABEL}{PRO_PERIOD_LABEL}
         </CheckoutLink>
       </div>
     </div>

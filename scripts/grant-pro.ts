@@ -1,6 +1,6 @@
 /**
- * Liberação manual do acesso vitalício (suporte) — ex.: cliente pagou com outro e-mail na Cakto.
- * Mesma regra do webhook de compra única e registra auditoria. A conta precisa existir
+ * Liberação manual de 30 dias (suporte) — ex.: cliente pagou com outro e-mail na Cakto.
+ * Mesma regra do webhook (renovação soma ao prazo atual) e registra auditoria. A conta precisa existir
  * (sem compra no e-mail o cadastro é recusado: libere a conta criando-a e rodando este script,
  * ou peça ao cliente para cadastrar o e-mail da compra).
  *
@@ -40,9 +40,9 @@ async function main() {
           payload: { note: noteParts.join(" ") || "ativação manual" },
         },
       });
-      return grantPro(tx, user.id, { orderId, email, paidAt: new Date(), lifetime: true });
+      return grantPro(tx, user.id, { orderId, email, paidAt: new Date() });
     });
-    console.log(`Acesso vitalício liberado para ${email} (vence em ${result.subscriptionExpiresAt?.toLocaleDateString("pt-BR")})`);
+    console.log(`Acesso liberado para ${email} até ${result.subscriptionExpiresAt?.toLocaleDateString("pt-BR")}`);
   } finally {
     await db.$disconnect();
   }

@@ -1,6 +1,6 @@
-# Acesso: pagamento único (Cakto)
+# Assinatura (Cakto)
 
-**R$ 37,90, pagamento único, acesso vitalício.** Não há plano grátis nem teste grátis: sem compra confirmada, a conta não usa o app.
+**R$ 37,90/mês, sem fidelidade.** Não há plano grátis nem teste grátis: sem assinatura ativa, a conta não usa o app.
 
 ## Funil
 
@@ -11,14 +11,14 @@ Página de vendas (/)  →  Checkout Cakto  →  /obrigado  →  /cadastro (mesm
 
 1. **`/`** é a página de vendas (pública). Quem já está logado vai direto ao `/dashboard`. Textos, FAQ, garantia e **depoimentos** ficam em `src/features/landing/content.ts`.
 2. O botão leva ao checkout da Cakto (`NEXT_PUBLIC_CAKTO_CHECKOUT_URL`) repassando as UTMs (`utm_*`, `src`, `sck`, `fbclid`, `gclid`) para a atribuição das campanhas.
-3. A Cakto confirma o pagamento pelo webhook. Ainda sem conta → a compra fica **pendente** e o cliente recebe o e-mail com o link `/cadastro?email=...`.
+3. A Cakto confirma o pagamento pelo webhook. Ainda sem conta → o pagamento fica **pendente** (por até 30 dias) e o cliente recebe o e-mail com o link `/cadastro?email=...`.
 4. Na Cakto, configure a **página de obrigado** como `https://SEU-APP/obrigado` (se possível com `?email=` do comprador): ela explica o próximo passo e leva ao cadastro.
-5. **`/cadastro`** ("Ative seu acesso") só cria a conta se houver compra aprovada para aquele e-mail; senão responde 403 `PURCHASE_REQUIRED` ("Não encontramos uma compra com este e-mail"). Ao criar, a compra é vinculada e o acesso vitalício liberado.
+5. **`/cadastro`** ("Ative seu acesso") só cria a conta se houver compra aprovada para aquele e-mail; senão responde 403 `PURCHASE_REQUIRED` ("Não encontramos uma compra com este e-mail"). Ao criar, o pagamento é vinculado e libera 30 dias contados da data do pagamento.
 6. Já tinha conta com o e-mail da compra? O webhook libera na hora (e o e-mail manda para o login).
 
 ## Regra de acesso
 
-`hasProAccess(user)` (`src/lib/subscription.ts`): `plan = PRO` **e** `subscriptionStatus = ACTIVE` **e** `subscriptionExpiresAt > agora`. A compra única grava vencimento em `2099-12-31` (`LIFETIME_EXPIRES_ISO`) — na API aparece como `lifetime: true`.
+`hasProAccess(user)` (`src/lib/subscription.ts`): `plan = PRO` **e** `subscriptionStatus = ACTIVE` **e** `subscriptionExpiresAt > agora`. Cada pagamento soma 30 dias. Vencido sem renovação → `FREE` / `EXPIRED` (ou `CANCELED`), bloqueado, dados preservados.
 
 | Camada | Arquivo | O que faz |
 |---|---|---|
@@ -33,23 +33,21 @@ O acesso é sempre lido **do banco**, não do token de sessão: liberação e re
 
 | Evento | Efeito | Resposta |
 |---|---|---|
-| `purchase_approved` (status `paid`) | **Acesso vitalício.** Sem conta → pendente + e-mail com link de cadastro | 200 `activated` / 202 `pending` |
+| `purchase_approved` (status `paid`) | +30 dias. Sem conta → pendente + e-mail com link de cadastro | 200 `activated` / 202 `pending` |
+| `subscription_renewed` (status `paid`) | +30 dias somados ao vencimento atual | 200 `activated` |
+| `subscription_canceled` | Acesso segue até o fim do período pago, depois bloqueia (`CANCELED`) | 200 `canceled` |
 | `refund` / `chargeback` | Acesso removido na hora (pendência sem conta é anulada) | 200 `revoked` / `no_account` |
-| `subscription_renewed` | Legado (antigo plano mensal): +30 dias | 200 `activated` |
-| `subscription_canceled` | Legado: acesso segue até o fim do período pago | 200 `canceled` |
 | demais (`pix_gerado`, `purchase_refused`…) | Nenhum | 200 `ignored` |
 
 Validações (401 em qualquer falha): JSON válido, `secret` igual a `CAKTO_WEBHOOK_SECRET`, `event` presente, e-mail e id do pedido, status `paid` na compra. Mesmo pedido + mesmo evento → 200 `duplicate`.
 
-## Antigos assinantes do plano mensal
+## Assinantes antigos (R$ 19,90)
 
-Continuam com acesso até o vencimento já pago (e enquanto a Cakto renovar). Depois disso veem a tela de liberação ("Seu plano mensal terminou") com a oferta vitalícia; os dados continuam salvos. Em **Perfil → Meu acesso** eles também podem trocar pelo vitalício. **Desative o produto de assinatura na Cakto** para não haver novas vendas mensais. Comprar o vitalício não cancela a recorrência antiga na Cakto — isso é feito lá.
-
-Atenção: um reembolso/chargeback de qualquer cobrança do mesmo e-mail remove o acesso (inclusive o vitalício).
+Nada muda para eles: continuam com acesso enquanto a Cakto renovar no valor antigo. Contas FREE sem pagamento passam a ver a tela "Falta liberar seu acesso".
 
 ## Operação
 
-- **Liberação manual** (pagou com outro e-mail): a conta precisa existir. `npm run pro:grant -- cliente@email.com "motivo"` → acesso vitalício, auditado em `PaymentEvent`.
+- **Liberação manual** (pagou com outro e-mail): a conta precisa existir. `npm run pro:grant -- cliente@email.com "motivo"` → +30 dias, auditado em `PaymentEvent`.
 - **Cortesia/equipe:** `LIFETIME_PRO_EMAILS` (também libera o cadastro sem compra).
 - **Conferir configuração:** `GET /api/health` → `"payments": "configured"`.
 - **Testar o webhook:**

@@ -24,7 +24,7 @@ export default async function ThankYouPage({ searchParams }: { searchParams: Pro
       <Logo className="justify-center" />
       <div className="text-center">
         <CheckCircle2 className="text-positive mx-auto size-14" />
-        <h1 className="mt-3 text-2xl font-bold tracking-tight">Compra realizada!</h1>
+        <h1 className="mt-3 text-2xl font-bold tracking-tight">Assinatura realizada!</h1>
         <p className="text-muted-foreground mt-1">Falta só criar sua senha para entrar no KmReal.</p>
       </div>
 

@@ -60,14 +60,14 @@ export function accessReadyMail(to: string, name: string | null, hasAccount: boo
   const action = hasAccount ? "Entrar no KmReal" : "Criar minha senha";
   const hello = name ? `Olá, ${name}!` : "Olá!";
   const step = hasAccount
-    ? "Seu acesso vitalício já está liberado na sua conta. É só entrar com seu e-mail e senha."
+    ? "Sua assinatura já está ativa na sua conta. É só entrar com seu e-mail e senha."
     : `Falta só um passo: crie sua senha usando este mesmo e-mail (${to}).`;
   const text = `${hello}\n\nPagamento confirmado — bem-vindo ao KmReal!\n${step}\n\n${action}: ${link}`;
   const html = `<p>${escapeHtml(hello)}</p>
 <p><strong>Pagamento confirmado — bem-vindo ao KmReal!</strong></p>
 <p>${escapeHtml(step)}</p>
 <p><a href="${link}" style="display:inline-block;padding:12px 20px;background:#047857;color:#fff;border-radius:10px;text-decoration:none">${action}</a></p>
-<p style="color:#737373;font-size:13px">Acesso vitalício: sem mensalidade. Guarde este e-mail.</p>`;
+<p style="color:#737373;font-size:13px">Assinatura mensal, sem fidelidade. Guarde este e-mail.</p>`;
   return { to, subject: "Seu acesso ao KmReal está liberado", html, text };
 }
 

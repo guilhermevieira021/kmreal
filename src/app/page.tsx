@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { SalesPage } from "@/features/landing/sales-page";
-import { PRO_PRICE_LABEL } from "@/lib/subscription";
+import { PRO_PERIOD_LABEL, PRO_PRICE_LABEL } from "@/lib/subscription";
 
 const title = "KmReal — saiba o lucro real de cada frete";
-const description = `Calcule o lucro real por KM: combustível, pedágio, desgaste, manutenção e custos fixos. Pagamento único de ${PRO_PRICE_LABEL}, acesso vitalício.`;
+const description = `Calcule o lucro real por KM: combustível, pedágio, desgaste, manutenção e custos fixos. Assinatura de ${PRO_PRICE_LABEL}${PRO_PERIOD_LABEL}, sem fidelidade.`;
 
 export const metadata: Metadata = {
   title: { absolute: title },

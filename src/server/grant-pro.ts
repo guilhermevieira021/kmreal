@@ -24,28 +24,25 @@ interface GrantInput {
   paidAt: Date;
   /** Id da assinatura recorrente na Cakto, quando houver */
   subscriptionId?: string | null;
-  /** Compra única: acesso vitalício (sem vencimento). Padrão: +30 dias (renovação legada). */
-  lifetime?: boolean;
 }
 
 /**
- * Libera o acesso. Compra única (`lifetime`) = acesso vitalício.
- * Renovação legada (assinantes antigos): +30 dias. Renovação antes do vencimento soma a partir do vencimento
+ * Libera/renova 30 dias de acesso. Renovação antes do vencimento soma a partir do vencimento
  * atual (o motorista não perde dias pagos); senão, conta a partir do pagamento.
  * Um pagamento novo desfaz um cancelamento anterior (o cliente voltou a assinar).
  */
 export async function grantPro(
   tx: Prisma.TransactionClient,
   userId: string,
-  { orderId, email, paidAt, subscriptionId, lifetime }: GrantInput,
+  { orderId, email, paidAt, subscriptionId }: GrantInput,
 ): Promise<SubscriptionRow> {
   const current = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: subscriptionSelect });
   const active = hasProAccess(current, paidAt);
   const base = active && current.subscriptionExpiresAt ? current.subscriptionExpiresAt : paidAt;
   const lifetimeEnd = new Date(LIFETIME_EXPIRES_ISO);
-  // Nunca encurta um acesso vitalício já concedido.
+  // Nunca encurta um acesso vitalício (cortesia) já concedido.
   const expiresAt =
-    lifetime || base.getTime() >= lifetimeEnd.getTime() ? lifetimeEnd : new Date(base.getTime() + PRO_PERIOD_DAYS * DAY_MS);
+    base.getTime() >= lifetimeEnd.getTime() ? lifetimeEnd : new Date(base.getTime() + PRO_PERIOD_DAYS * DAY_MS);
 
   return tx.user.update({
     where: { id: userId },

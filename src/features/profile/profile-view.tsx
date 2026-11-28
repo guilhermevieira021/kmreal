@@ -152,13 +152,13 @@ export function ProfileView() {
       <div className="bg-card mt-6 divide-y overflow-hidden rounded-2xl border shadow-xs">
         <Link href="/upgrade" className={rowClass}>
           <MenuIcon icon={Crown} className={isPro ? "bg-primary text-primary-foreground" : undefined} />
-          <span className="flex-1">Meu acesso</span>
+          <span className="flex-1">Minha assinatura</span>
           <span className={cn("text-sm", isPro ? "text-positive font-semibold" : "text-primary-strong font-semibold")}>
             {account?.subscription.lifetime
               ? "Vitalício"
               : isPro
-                ? `Mensal${expiresAt ? ` até ${formatDate(expiresAt.slice(0, 10))}` : ""}`
-                : "Liberar acesso"}
+                ? `${account?.subscription.canceledAt ? "Cancelada · até" : "Ativa · renova em"} ${expiresAt ? formatDate(expiresAt.slice(0, 10)) : ""}`
+                : "Assinar"}
           </span>
           <ChevronRight className="text-muted-foreground size-5" />
         </Link>

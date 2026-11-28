@@ -62,8 +62,8 @@ export const EXAMPLE = {
 
 export const FAQ: { q: string; a: string }[] = [
   {
-    q: "É assinatura? Vou ser cobrado todo mês?",
-    a: "Não. É um pagamento único de R$ 37,90 e o acesso é vitalício. Sem mensalidade, sem renovação automática.",
+    q: "Como funciona a cobrança? Tem fidelidade?",
+    a: "É uma assinatura de R$ 37,90 por mês, renovada automaticamente. Não tem fidelidade: você cancela quando quiser e continua usando até o fim do mês já pago.",
   },
   {
     q: "Como recebo o acesso depois de pagar?",

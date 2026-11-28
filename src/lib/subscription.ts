@@ -50,13 +50,14 @@ export const PRO_REQUIRED_EVENT = "kmreal:pro-required";
 
 /* ---------- Oferta ---------- */
 
-/** Pagamento único: acesso vitalício, sem mensalidade e sem teste grátis. */
+/** Assinatura mensal, sem plano grátis e sem teste grátis. */
 export const ACCESS_PRICE = 37.9;
 export const PRO_PRICE_LABEL = "R$ 37,90";
-export const PRO_PRICE_NOTE = "pagamento único · acesso vitalício";
-/** Prazo da renovação mensal dos antigos assinantes (subscription_renewed) e do PRO legado. */
+export const PRO_PERIOD_LABEL = "/mês";
+export const PRO_PRICE_NOTE = "assinatura mensal · cancele quando quiser";
+/** Cada pagamento (compra ou renovação) libera 30 dias. */
 export const PRO_PERIOD_DAYS = 30;
-/** Data de vencimento usada para o acesso vitalício (compra única ou cortesia). */
+/** Data de vencimento usada para o acesso vitalício de cortesia (LIFETIME_PRO_EMAILS). */
 export const LIFETIME_EXPIRES_ISO = "2099-12-31T23:59:59.000Z";
 
 const DEFAULT_CHECKOUT_URL = "https://pay.cakto.com.br/h2mn4pv_1166691";
@@ -90,5 +91,5 @@ export const PRO_BENEFITS = [
   "Controle custos ocultos (desgaste, manutenção, custos fixos)",
   "Saúde financeira completa",
   "Relatórios profissionais em PDF",
-  "Acesso vitalício: paga uma vez, usa para sempre",
+  "Sem fidelidade: cancele quando quiser",
 ] as const;

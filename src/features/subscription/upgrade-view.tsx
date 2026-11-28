@@ -5,15 +5,15 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Section } from "@/components/shared/section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate } from "@/lib/format";
-import { PRO_BENEFITS, PRO_PRICE_LABEL, PRO_PRICE_NOTE } from "@/lib/subscription";
+import { PRO_BENEFITS, PRO_PERIOD_LABEL, PRO_PRICE_LABEL } from "@/lib/subscription";
 import { useData } from "@/providers/data-provider";
 import { CheckoutEmailNotice, SubscribeButton } from "./pro-offer";
 
 const isoDay = (iso: string | null) => (iso ? formatDate(iso.slice(0, 10)) : "");
 
 /**
- * "Meu acesso". Quem chega aqui já tem acesso (o layout bloqueia o resto): vitalício
- * (compra única) ou, para antigos assinantes do plano mensal, até o fim do período pago.
+ * "Minha assinatura". Quem chega aqui tem assinatura ativa (o layout bloqueia o resto).
+ * Mostra a renovação, ou até quando vai o acesso se a recorrência foi cancelada.
  */
 export function UpgradeView() {
   const { account, isLoading } = useData();
@@ -22,7 +22,7 @@ export function UpgradeView() {
   if (isLoading || !subscription) {
     return (
       <>
-        <PageHeader title="Meu acesso" backHref="/perfil" />
+        <PageHeader title="Minha assinatura" backHref="/perfil" />
         <Skeleton className="h-64 rounded-3xl" />
       </>
     );
@@ -30,19 +30,21 @@ export function UpgradeView() {
 
   return (
     <>
-      <PageHeader title="Meu acesso" backHref="/perfil" />
+      <PageHeader title="Minha assinatura" backHref="/perfil" />
       <section className="bg-hero text-hero-foreground rounded-3xl p-5 shadow-lg">
         <p className="flex items-center gap-2 text-lg font-bold">
-          <BadgeCheck className="size-6" /> {subscription.lifetime ? "Acesso vitalício" : "Plano mensal (antigo)"}
+          <BadgeCheck className="size-6" /> {subscription.lifetime ? "Acesso vitalício" : "Assinatura ativa"}
         </p>
         <p className="mt-1 text-sm opacity-80">
           {subscription.lifetime
             ? "Acesso completo, sem mensalidade e sem vencimento."
-            : `Liberado até ${isoDay(subscription.expiresAt)}${subscription.canceledAt ? " · renovação cancelada" : ""}.`}
+            : subscription.canceledAt
+              ? `Renovação cancelada · acesso liberado até ${isoDay(subscription.expiresAt)}`
+              : `${PRO_PRICE_LABEL}${PRO_PERIOD_LABEL} · próxima renovação em ${isoDay(subscription.expiresAt)}`}
         </p>
       </section>
 
-      <Section title="Incluso no seu acesso" className="mt-6">
+      <Section title="Incluso na sua assinatura" className="mt-6">
         <ul className="bg-card grid gap-2.5 rounded-2xl border p-4 shadow-xs">
           {PRO_BENEFITS.map((b) => (
             <li key={b} className="flex items-center gap-2 text-sm">
@@ -52,15 +54,21 @@ export function UpgradeView() {
         </ul>
       </Section>
 
-      {!subscription.lifetime && (
-        <Section title="Troque a mensalidade pelo acesso vitalício" className="mt-6">
+      {!subscription.lifetime && subscription.canceledAt && (
+        <Section title="Continuar assinando" className="mt-6">
           <p className="text-muted-foreground px-1 text-sm">
-            Agora o KmReal é pagamento único de <strong className="text-foreground">{PRO_PRICE_LABEL}</strong> ({PRO_PRICE_NOTE}).
-            Depois de pagar, cancele a assinatura mensal na Cakto para não ser cobrado de novo.
+            Assine de novo antes de {isoDay(subscription.expiresAt)} para não perder o acesso. Os 30 dias novos somam ao prazo atual.
           </p>
           <CheckoutEmailNotice className="mt-2" />
           <SubscribeButton className="mt-2" />
         </Section>
+      )}
+
+      {!subscription.lifetime && !subscription.canceledAt && (
+        <p className="text-muted-foreground mt-6 px-1 text-xs">
+          A renovação é automática na Cakto. Para cancelar, use o link do e-mail de compra da Cakto — o acesso continua até o fim
+          do período pago.
+        </p>
       )}
     </>
   );
