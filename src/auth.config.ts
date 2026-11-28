@@ -30,9 +30,7 @@ export const authConfig = {
       if (isLoggedIn && (AUTH_PAGES.includes(path) || path === "/")) {
         return Response.redirect(new URL("/dashboard", nextUrl));
       }
-      if (!isLoggedIn && path === "/") {
-        return Response.redirect(new URL("/login", nextUrl));
-      }
+      // "/" (página de vendas) e "/obrigado" (pós-compra) são públicas para quem não está logado.
       return true;
     },
     jwt({ token, user }) {

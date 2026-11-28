@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { ZodError, type ZodType } from "zod";
 import { auth } from "@/auth";
 import { HttpError } from "./errors";
+import { requirePro } from "./subscription";
 
 type RouteContext<P> = { params: Promise<P> };
 
@@ -28,16 +29,25 @@ export function errorResponse(error: unknown): NextResponse {
   return NextResponse.json({ error: "Erro interno" }, { status: 500 });
 }
 
+interface AuthedOptions {
+  /** Libera a rota para conta sem compra (ex.: /api/me, que informa o status do acesso). */
+  allowUnpaid?: boolean;
+}
+
 /**
- * Envolve um route handler que exige login: resolve a sessão, entrega o userId
- * e trata erros. Retornos `undefined` viram 204.
+ * Envolve um route handler que exige login E acesso pago (não há plano grátis): resolve a
+ * sessão, entrega o userId e trata erros. Sem acesso → 403 PRO_REQUIRED. Retornos `undefined` viram 204.
  */
-export function authed<P = Record<string, never>>(handler: (args: HandlerArgs<P>) => Promise<unknown>) {
+export function authed<P = Record<string, never>>(
+  handler: (args: HandlerArgs<P>) => Promise<unknown>,
+  { allowUnpaid = false }: AuthedOptions = {},
+) {
   return async (request: Request, context: RouteContext<P>) => {
     try {
       const session = await auth();
       const userId = session?.user?.id;
       if (!userId) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+      if (!allowUnpaid) await requirePro(userId);
       const result = await handler({ request, userId, params: await context.params });
       return result === undefined ? new NextResponse(null, { status: 204 }) : NextResponse.json(result);
     } catch (error) {

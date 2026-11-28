@@ -111,7 +111,7 @@ src/
 
 ## Planos FREE e PRO
 
-Todo usuário novo entra no FREE. O PRO (R$ 19,90/mês) é ativado pelo webhook da Cakto e vale 30 dias; vencido, volta ao FREE automaticamente sem perder dados. Regra única: `hasProAccess()` em `src/lib/subscription.ts`. Detalhes, fluxos e operação em [docs/ASSINATURAS.md](docs/ASSINATURAS.md).
+Acesso por pagamento único de R$ 37,90 (vitalício), sem plano ou teste grátis. Funil: página de vendas (`/`) → checkout Cakto → `/obrigado` → cadastro com o e-mail da compra → app. O webhook da Cakto libera o acesso; sem compra, a conta vê só a tela de liberação. Regra única: `hasProAccess()` em `src/lib/subscription.ts`. Detalhes, fluxos e operação em [docs/ASSINATURAS.md](docs/ASSINATURAS.md).
 
 ## Migração dos dados do protótipo
 

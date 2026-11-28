@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { PRO_REQUIRED_EVENT } from "@/lib/subscription";
@@ -29,15 +28,8 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
       {children}
       <Sheet open={state !== null} onOpenChange={(open) => !open && setState(null)}>
         <SheetContent>
-          <SheetTitle className="sr-only">KmReal PRO</SheetTitle>
+          <SheetTitle className="sr-only">Liberar acesso ao KmReal</SheetTitle>
           <ProOffer feature={state?.feature} />
-          <Link
-            href="/upgrade"
-            onClick={() => setState(null)}
-            className="text-muted-foreground -mt-1 py-2 text-center text-sm font-medium underline-offset-2 hover:underline"
-          >
-            Comparar planos FREE e PRO
-          </Link>
         </SheetContent>
       </Sheet>
     </UpgradeContext.Provider>

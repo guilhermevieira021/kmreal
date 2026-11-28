@@ -1,10 +1,11 @@
 import "server-only";
+import { LIFETIME_EXPIRES_ISO } from "@/lib/subscription";
 
 /**
  * PRO vitalício (cortesia/equipe). A lista fica na variável LIFETIME_PRO_EMAILS
  * (e-mails separados por vírgula) — nunca no código, porque o repositório é público.
  */
-export const LIFETIME_EXPIRES_AT = new Date("2099-12-31T23:59:59.000Z");
+export const LIFETIME_EXPIRES_AT = new Date(LIFETIME_EXPIRES_ISO);
 
 function lifetimeEmails(): Set<string> {
   return new Set(

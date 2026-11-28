@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
+import { accessReadyMail, sendMail } from "@/server/auth/mailer";
 import { applyCaktoEvent, classifyCaktoEvent, secretMatches } from "@/server/subscription";
 
 /**
  * Webhook da Cakto. Formato: { secret, event, data: { id, status, customer: { email }, subscription? } }
  *
- *   purchase_approved / subscription_renewed  → +30 dias de PRO (exige status "paid")
+ *   purchase_approved                          → acesso vitalício (compra única de R$ 37,90; exige status "paid")
+ *   subscription_renewed                       → +30 dias (assinantes do antigo plano mensal)
  *   subscription_canceled                      → cancelada; PRO segue até o fim do período pago
  *   refund / chargeback                        → PRO removido na hora
  *   demais (pix_gerado, boleto_gerado, purchase_refused, checkout_abandonment...) → 200 "ignored"
@@ -25,7 +27,7 @@ const handledSchema = z.object({
   data: z.object({
     id: z.union([z.string(), z.number()]).transform(String),
     status: z.string().optional().default(""),
-    customer: z.object({ email: z.string().trim().toLowerCase().email() }),
+    customer: z.object({ email: z.string().trim().toLowerCase().email(), name: z.string().trim().max(120).nullish() }),
     subscription: z
       .object({
         id: z.union([z.string(), z.number()]).transform(String).optional(),
@@ -84,6 +86,14 @@ export async function POST(request: Request) {
       kind,
     );
     console.info(`[webhook cakto] ${eventName} pedido ${data.id} (${data.customer.email}): ${outcome.result}`);
+
+    // Compra nova: avisa o cliente por e-mail (cadastro ou login). Falha no envio não derruba o webhook.
+    if (eventName === "purchase_approved" && (outcome.result === "pending" || outcome.result === "activated")) {
+      const firstName = data.customer.name?.split(/\s+/)[0] || null;
+      await sendMail(accessReadyMail(data.customer.email, firstName, outcome.result === "activated")).catch((error) =>
+        console.error("[webhook cakto] e-mail de acesso não enviado", error),
+      );
+    }
     // "pending" = pagamento sem conta com esse e-mail ainda: aplicado no cadastro. 202 evita reenvios.
     return NextResponse.json(outcome, { status: outcome.result === "pending" ? 202 : 200 });
   } catch (error) {

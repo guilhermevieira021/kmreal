@@ -89,7 +89,7 @@ Na URL padrão `*.vercel.app` não é preciso `AUTH_URL`: o Auth.js detecta o ho
 https://SEU-APP.vercel.app/api/health   →   {"status":"ok","database":"ok"}
 ```
 
-Depois: abra o app no celular → **Cadastre-se** → registre uma viagem.
+Depois: faça uma compra de teste (ou envie o webhook de teste de `docs/ASSINATURAS.md`) → **Ativar meu acesso** com o mesmo e-mail → registre uma viagem.
 
 ### Conta de demonstração (opcional, para homologação)
 

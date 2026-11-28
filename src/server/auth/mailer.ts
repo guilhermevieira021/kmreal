@@ -51,5 +51,25 @@ export function passwordResetMail(to: string, name: string, link: string): Mail 
   return { to, subject: "Redefinir sua senha do KmReal", html, text };
 }
 
+/**
+ * Pagamento confirmado. `hasAccount` = o e-mail já tinha conta (só entrar);
+ * senão, o link leva ao cadastro com o e-mail da compra preenchido.
+ */
+export function accessReadyMail(to: string, name: string | null, hasAccount: boolean): Mail {
+  const link = hasAccount ? `${appUrl()}/login` : `${appUrl()}/cadastro?email=${encodeURIComponent(to)}`;
+  const action = hasAccount ? "Entrar no KmReal" : "Criar minha senha";
+  const hello = name ? `Olá, ${name}!` : "Olá!";
+  const step = hasAccount
+    ? "Seu acesso vitalício já está liberado na sua conta. É só entrar com seu e-mail e senha."
+    : `Falta só um passo: crie sua senha usando este mesmo e-mail (${to}).`;
+  const text = `${hello}\n\nPagamento confirmado — bem-vindo ao KmReal!\n${step}\n\n${action}: ${link}`;
+  const html = `<p>${escapeHtml(hello)}</p>
+<p><strong>Pagamento confirmado — bem-vindo ao KmReal!</strong></p>
+<p>${escapeHtml(step)}</p>
+<p><a href="${link}" style="display:inline-block;padding:12px 20px;background:#047857;color:#fff;border-radius:10px;text-decoration:none">${action}</a></p>
+<p style="color:#737373;font-size:13px">Acesso vitalício: sem mensalidade. Guarde este e-mail.</p>`;
+  return { to, subject: "Seu acesso ao KmReal está liberado", html, text };
+}
+
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);

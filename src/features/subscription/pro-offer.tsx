@@ -2,7 +2,7 @@
 
 import { Check, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { checkoutUrl, PRO_BENEFITS, PRO_PRICE_LABEL } from "@/lib/subscription";
+import { checkoutUrl, PRO_BENEFITS, PRO_PRICE_LABEL, PRO_PRICE_NOTE } from "@/lib/subscription";
 import { cn } from "@/lib/utils";
 import { useData } from "@/providers/data-provider";
 
@@ -13,7 +13,7 @@ export function CheckoutEmailNotice({ className }: { className?: string }) {
   return (
     <div className={cn("bg-muted rounded-xl px-4 py-3 text-sm", className)}>
       <p className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
-        <Mail className="size-3.5" /> Você está assinando para:
+        <Mail className="size-3.5" /> Acesso para a conta:
       </p>
       <p className="mt-0.5 font-semibold break-all">{email}</p>
       <p className="text-muted-foreground mt-1 text-xs">Utilize este mesmo e-mail na compra para ativação automática.</p>
@@ -27,7 +27,7 @@ export function SubscribeButton({ className }: { className?: string }) {
   return (
     <Button asChild size="lg" className={cn("w-full text-base font-bold tracking-wide", className)}>
       <a href={checkoutUrl(email)} target="_blank" rel="noopener noreferrer">
-        ASSINAR PRO
+        LIBERAR ACESSO VITALÍCIO
       </a>
     </Button>
   );
@@ -42,10 +42,10 @@ export function ProOffer({ feature }: { feature?: string }) {
     <div className="grid gap-4">
       <div>
         <p className="bg-warning/12 text-warning inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold">
-          <Lock className="size-3.5" aria-hidden /> 🔒 Recurso PRO
+          <Lock className="size-3.5" aria-hidden /> Acesso não liberado
         </p>
-        <h2 className="mt-3 text-2xl font-bold tracking-tight">Desbloqueie o KmReal PRO</h2>
-        {feature && <p className="text-muted-foreground mt-1 text-sm">{feature} faz parte do plano PRO.</p>}
+        <h2 className="mt-3 text-2xl font-bold tracking-tight">Libere o KmReal completo</h2>
+        {feature && <p className="text-muted-foreground mt-1 text-sm">{feature} precisa do acesso liberado.</p>}
       </div>
 
       <ul className="grid gap-2.5">
@@ -63,8 +63,8 @@ export function ProOffer({ feature }: { feature?: string }) {
       </ul>
 
       <p className="text-center">
-        <span className="text-3xl font-bold tabular-nums">{PRO_PRICE_LABEL.split("/")[0]}</span>
-        <span className="text-muted-foreground font-semibold">/{PRO_PRICE_LABEL.split("/")[1]}</span>
+        <span className="block text-3xl font-bold tabular-nums">{PRO_PRICE_LABEL}</span>
+        <span className="text-muted-foreground text-sm font-semibold">{PRO_PRICE_NOTE}</span>
       </p>
 
       <CheckoutEmailNotice />

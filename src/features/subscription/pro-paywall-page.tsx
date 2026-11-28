@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 import { ProOffer } from "./pro-offer";
 
@@ -12,9 +11,6 @@ export function ProPaywallPage({ feature, backHref }: { feature: string; backHre
       <div className="bg-card rounded-3xl border p-5 shadow-xs">
         <ProOffer feature={feature} />
       </div>
-      <Link href="/upgrade" className="text-muted-foreground mt-4 block py-2 text-center text-sm font-medium">
-        Comparar planos FREE e PRO
-      </Link>
     </>
   );
 }

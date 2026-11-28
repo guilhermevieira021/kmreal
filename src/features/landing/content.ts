@@ -1,0 +1,92 @@
+/**
+ * Textos da página de vendas (/). Edite aqui sem mexer no layout.
+ *
+ * PROVA SOCIAL — LEIA ANTES DE SUBIR CAMPANHA:
+ * Os depoimentos abaixo começam VAZIOS de propósito. Coloque somente depoimentos reais, com
+ * autorização da pessoa (nome, foto e print). Depoimento inventado é propaganda enganosa
+ * (CDC art. 37, Código do CONAR) e as políticas de anúncio da Meta/Google reprovam e podem
+ * bloquear a conta de anúncios. Enquanto a lista estiver vazia, a seção não aparece.
+ *
+ * Prints de WhatsApp/Instagram: salve em public/depoimentos/ e use `image: "/depoimentos/arquivo.jpg"`.
+ */
+
+export interface Testimonial {
+  name: string;
+  /** Ex.: "Caminhoneiro autônomo · Goiânia/GO" */
+  role: string;
+  quote: string;
+  /** Foto da pessoa (opcional), em /public */
+  photo?: string;
+  /** Print da conversa/avaliação (opcional), em /public */
+  image?: string;
+  /** Resultado concreto que a pessoa relatou, ex.: "Recusou um frete que dava R$ 400 de prejuízo" */
+  highlight?: string;
+}
+
+export const TESTIMONIALS: Testimonial[] = [
+  // {
+  //   name: "Nome Sobrenome",
+  //   role: "Caminhoneiro autônomo · Cidade/UF",
+  //   quote: "O que a pessoa disse, com as palavras dela.",
+  //   highlight: "Resultado que ela contou",
+  //   photo: "/depoimentos/nome.jpg",
+  // },
+];
+
+/**
+ * Números de prova social (ex.: { value: "1.200+", label: "motoristas usando" }).
+ * Use apenas números reais e verificáveis. Vazio = faixa não aparece.
+ */
+export const PROOF_NUMBERS: { value: string; label: string }[] = [];
+
+/** Garantia legal de arrependimento em compras online (CDC art. 49). Ajuste se a Cakto estiver com outro prazo. */
+export const GUARANTEE_DAYS = 7;
+
+/** Contato de suporte exibido no rodapé e no FAQ (ex.: link do WhatsApp). Vazio = não aparece. */
+export const SUPPORT_URL = process.env.NEXT_PUBLIC_SUPPORT_URL ?? "";
+
+/**
+ * Exemplo ilustrativo do problema (não é caso de cliente): 1.200 km, diesel a R$ 6,10, 5 km/l.
+ * Os números fecham: 3.000 − 1.464 − 180 = 1.356 · 1.356 − 420 − 540 = 396.
+ */
+export const EXAMPLE = {
+  freight: 3000,
+  km: 1200,
+  fuel: 1464,
+  tolls: 180,
+  /** Pneus, óleo, freios… ≈ R$ 0,35/km */
+  wear: 420,
+  /** Seguro, IPVA, licenciamento, parcela, rastreador rateados ≈ R$ 0,45/km */
+  fixed: 540,
+};
+
+export const FAQ: { q: string; a: string }[] = [
+  {
+    q: "É assinatura? Vou ser cobrado todo mês?",
+    a: "Não. É um pagamento único de R$ 37,90 e o acesso é vitalício. Sem mensalidade, sem renovação automática.",
+  },
+  {
+    q: "Como recebo o acesso depois de pagar?",
+    a: "Assim que o pagamento é confirmado, você cria sua senha com o mesmo e-mail usado na compra e já entra no app. Você também recebe um e-mail com o link. Pix e cartão liberam em poucos minutos.",
+  },
+  {
+    q: "Funciona no celular? Preciso instalar alguma coisa?",
+    a: "Funciona direto no navegador do celular e pode ser adicionado à tela inicial como um aplicativo. Não ocupa espaço como os apps da loja.",
+  },
+  {
+    q: "Serve para o meu veículo?",
+    a: "Serve para caminhão, carreta, truck, toco, VUC, van e utilitário — diesel, gasolina, etanol ou GNV. Você pode cadastrar mais de um veículo e comparar qual dá mais lucro.",
+  },
+  {
+    q: "Funciona para frete fechado e para frete por KM?",
+    a: "Sim. Você lança a viagem com o valor fechado ou com o valor combinado por KM, e o app calcula o resto.",
+  },
+  {
+    q: "Precisa de internet?",
+    a: "Precisa de internet para salvar e sincronizar. Seus dados ficam guardados na sua conta e aparecem em qualquer aparelho em que você entrar.",
+  },
+  {
+    q: "E se eu não gostar?",
+    a: `Você tem ${GUARANTEE_DAYS} dias de garantia. Se não for para você, pede o reembolso dentro do prazo e recebe o valor de volta.`,
+  },
+];

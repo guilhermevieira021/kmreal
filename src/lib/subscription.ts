@@ -50,44 +50,45 @@ export const PRO_REQUIRED_EVENT = "kmreal:pro-required";
 
 /* ---------- Oferta ---------- */
 
-export const PRO_PRICE_LABEL = "R$ 19,90/mês";
+/** Pagamento único: acesso vitalício, sem mensalidade e sem teste grátis. */
+export const ACCESS_PRICE = 37.9;
+export const PRO_PRICE_LABEL = "R$ 37,90";
+export const PRO_PRICE_NOTE = "pagamento único · acesso vitalício";
+/** Prazo da renovação mensal dos antigos assinantes (subscription_renewed) e do PRO legado. */
 export const PRO_PERIOD_DAYS = 30;
+/** Data de vencimento usada para o acesso vitalício (compra única ou cortesia). */
+export const LIFETIME_EXPIRES_ISO = "2099-12-31T23:59:59.000Z";
 
 const DEFAULT_CHECKOUT_URL = "https://pay.cakto.com.br/h2mn4pv_1166691";
+
+/** Parâmetros de campanha repassados ao checkout (atribuição de vendas na Cakto). */
+const TRACKING_PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "src", "sck", "fbclid", "gclid"];
 
 /**
  * Link do checkout. O e-mail da conta vai como sugestão de preenchimento (se a página da
  * Cakto aceitar o parâmetro); a ativação depende do e-mail usado na compra.
+ * `tracking` = query string da página de vendas: UTMs e afins seguem para a Cakto.
  */
-export function checkoutUrl(email?: string | null): string {
+export function checkoutUrl(email?: string | null, tracking?: string | URLSearchParams | null): string {
   const base = process.env.NEXT_PUBLIC_CAKTO_CHECKOUT_URL || DEFAULT_CHECKOUT_URL;
-  if (!email) return base;
   const url = new URL(base);
-  url.searchParams.set("email", email);
+  if (email) url.searchParams.set("email", email);
+  if (tracking) {
+    const params = typeof tracking === "string" ? new URLSearchParams(tracking) : tracking;
+    for (const key of TRACKING_PARAMS) {
+      const value = params.get(key);
+      if (value) url.searchParams.set(key, value);
+    }
+  }
   return url.toString();
 }
 
-/** Benefícios exibidos no bloqueio "Recurso PRO". */
+/** Benefícios exibidos na oferta e na tela de acesso. */
 export const PRO_BENEFITS = [
   "Descubra quanto seu veículo realmente custa por KM",
   "Evite fretes que dão prejuízo",
-  "Controle custos ocultos",
+  "Controle custos ocultos (desgaste, manutenção, custos fixos)",
   "Saúde financeira completa",
-  "Relatórios profissionais",
+  "Relatórios profissionais em PDF",
+  "Acesso vitalício: paga uma vez, usa para sempre",
 ] as const;
-
-/** Comparação da página /upgrade. `highlight` = destaque pedido para a venda. */
-export const PLAN_COMPARISON: { feature: string; free: boolean | string; highlight?: boolean }[] = [
-  { feature: "Cadastro de viagens e veículos", free: true },
-  { feature: "Dashboard e histórico", free: "Básico" },
-  { feature: "Simulador de frete", free: "Básico" },
-  { feature: "Custo real por KM", free: false, highlight: true },
-  { feature: "Lucro real por KM", free: false },
-  { feature: "Custos fixos, desgaste e manutenção", free: false },
-  { feature: "Saúde financeira", free: false, highlight: true },
-  { feature: "Simulador avançado com lucro real", free: false, highlight: true },
-  { feature: "Manutenções, vida útil e revisões", free: false, highlight: true },
-  { feature: "Alertas inteligentes e insights", free: false },
-  { feature: "Ranking e comparativos", free: false },
-  { feature: "Relatórios em PDF", free: false, highlight: true },
-];

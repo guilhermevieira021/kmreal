@@ -1,6 +1,8 @@
 /**
- * Ativação manual do PRO (suporte) — ex.: cliente pagou com outro e-mail na Cakto.
- * Usa a mesma regra do webhook (30 dias; renovação soma ao prazo atual) e registra auditoria.
+ * Liberação manual do acesso vitalício (suporte) — ex.: cliente pagou com outro e-mail na Cakto.
+ * Mesma regra do webhook de compra única e registra auditoria. A conta precisa existir
+ * (sem compra no e-mail o cadastro é recusado: libere a conta criando-a e rodando este script,
+ * ou peça ao cliente para cadastrar o e-mail da compra).
  *
  *   npm run pro:grant -- cliente@email.com "pagou com outro e-mail, pedido 123"
  */
@@ -38,9 +40,9 @@ async function main() {
           payload: { note: noteParts.join(" ") || "ativação manual" },
         },
       });
-      return grantPro(tx, user.id, { orderId, email, paidAt: new Date() });
+      return grantPro(tx, user.id, { orderId, email, paidAt: new Date(), lifetime: true });
     });
-    console.log(`PRO ativo para ${email} até ${result.subscriptionExpiresAt?.toLocaleString("pt-BR")}`);
+    console.log(`Acesso vitalício liberado para ${email} (vence em ${result.subscriptionExpiresAt?.toLocaleDateString("pt-BR")})`);
   } finally {
     await db.$disconnect();
   }

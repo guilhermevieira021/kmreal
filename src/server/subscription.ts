@@ -1,16 +1,15 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
-import { hasProAccess, isExpiredPro, PRO_PERIOD_DAYS, type SubscriptionInfo } from "@/lib/subscription";
+import { hasProAccess, isExpiredPro, type SubscriptionInfo } from "@/lib/subscription";
 import { getDb } from "./db";
 import { HttpError } from "./errors";
 import { grantPro, subscriptionSelect, type SubscriptionRow } from "./grant-pro";
 import { isLifetimeEmail, LIFETIME_EXPIRES_AT } from "./lifetime";
 
-const DAY_MS = 86_400_000;
-
 const toInfo = (row: SubscriptionRow, lifetime = false): SubscriptionInfo => ({
-  lifetime,
+  // Compra única também é vitalícia (vencimento em LIFETIME_EXPIRES_AT).
+  lifetime: lifetime || (hasProAccess(row) && row.subscriptionExpiresAt!.getTime() >= LIFETIME_EXPIRES_AT.getTime()),
   plan: row.plan,
   status: row.subscriptionStatus,
   startedAt: row.subscriptionStartedAt?.toISOString() ?? null,
@@ -62,15 +61,30 @@ export async function getSubscription(userId: string): Promise<SubscriptionInfo 
   return { ...toInfo(row), isPro: hasProAccess(row) };
 }
 
-/** Exige PRO numa rota da API: 403 com código próprio para a tela abrir a oferta. */
+/**
+ * Exige acesso pago numa rota da API (todo o app é pago desde a compra única):
+ * 403 com código próprio para a tela abrir a oferta.
+ */
 export async function requirePro(userId: string): Promise<void> {
   const { isPro } = await getSubscription(userId);
-  if (!isPro) throw new HttpError(403, "Recurso PRO. Assine para desbloquear.", "PRO_REQUIRED");
+  if (!isPro) throw new HttpError(403, "Acesso não liberado. Conclua a compra para usar o KmReal.", "PRO_REQUIRED");
+}
+
+/** Compra aprovada com este e-mail e ainda não vinculada a uma conta (libera o cadastro). */
+export async function hasPendingPurchase(email: string): Promise<boolean> {
+  const found = await getDb().paymentEvent.findFirst({
+    where: { email, appliedAt: null, event: { in: [...GRANT_EVENTS] } },
+    select: { id: true },
+  });
+  return Boolean(found);
 }
 
 /* ---------- Webhook Cakto ---------- */
 
-/** Eventos que liberam/renovam 30 dias de PRO. */
+/**
+ * Eventos que liberam acesso. purchase_approved = compra única → vitalício.
+ * subscription_renewed = renovação de assinante antigo (plano mensal descontinuado) → +30 dias.
+ */
 export const GRANT_EVENTS = ["purchase_approved", "subscription_renewed"] as const;
 /** Dinheiro devolvido: acesso cai na hora. */
 export const REVOKE_EVENTS = ["refund", "chargeback"] as const;
@@ -118,7 +132,7 @@ export function secretMatches(received: unknown, expected: string | undefined): 
  * Aplica um evento da Cakto já validado. Todo evento tratado é registrado em PaymentEvent
  * (idempotente: mesmo pedido + mesmo evento = "duplicate", nada muda).
  *
- * - grant  (purchase_approved, subscription_renewed): +30 dias de PRO; sem conta → pendente
+ * - grant  (purchase_approved): acesso vitalício · (subscription_renewed, legado): +30 dias; sem conta → pendente
  * - cancel (subscription_canceled): marca o cancelamento; o PRO segue até o vencimento pago
  * - revoke (refund, chargeback): PRO removido na hora (status CANCELED)
  */
@@ -166,6 +180,7 @@ export async function applyCaktoEvent(event: CaktoEvent, kind: Exclude<CaktoEven
         email: event.email,
         paidAt: now,
         subscriptionId: event.subscriptionId,
+        lifetime: event.event === "purchase_approved",
       });
       return { result: "activated", userId: user.id, expiresAt: updated.subscriptionExpiresAt!.toISOString() } as const;
     }
@@ -206,20 +221,24 @@ export async function applyCaktoEvent(event: CaktoEvent, kind: Exclude<CaktoEven
 }
 
 /**
- * Pagamento feito antes de criar a conta: ao cadastrar, aplica compras/renovações pendentes
- * do mesmo e-mail feitas nos últimos 30 dias (reembolsadas já foram anuladas).
+ * Pagamento feito antes de criar a conta (o caminho normal: página de vendas → checkout → cadastro).
+ * Ao cadastrar, aplica as compras pendentes do mesmo e-mail (reembolsadas já foram anuladas).
+ * Compra única não expira enquanto espera o cadastro.
  */
 export async function claimPendingPurchases(userId: string, email: string): Promise<boolean> {
   const db = getDb();
-  const since = new Date(Date.now() - PRO_PERIOD_DAYS * DAY_MS);
   return db.$transaction(async (tx) => {
     const pending = await tx.paymentEvent.findMany({
-      where: { email, appliedAt: null, createdAt: { gte: since }, event: { in: [...GRANT_EVENTS] } },
+      where: { email, appliedAt: null, event: { in: [...GRANT_EVENTS] } },
       orderBy: { createdAt: "asc" },
     });
     for (const event of pending) {
-      // Os 30 dias contam da data do pagamento, não do cadastro.
-      await grantPro(tx, userId, { orderId: event.orderId, email, paidAt: event.createdAt });
+      await grantPro(tx, userId, {
+        orderId: event.orderId,
+        email,
+        paidAt: event.createdAt,
+        lifetime: event.event === "purchase_approved",
+      });
       await tx.paymentEvent.update({ where: { id: event.id }, data: { userId, appliedAt: new Date() } });
     }
     return pending.length > 0;

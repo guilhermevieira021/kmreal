@@ -1,6 +1,18 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { SalesPage } from "@/features/landing/sales-page";
+import { PRO_PRICE_LABEL } from "@/lib/subscription";
 
+const title = "KmReal — saiba o lucro real de cada frete";
+const description = `Calcule o lucro real por KM: combustível, pedágio, desgaste, manutenção e custos fixos. Pagamento único de ${PRO_PRICE_LABEL}, acesso vitalício.`;
+
+export const metadata: Metadata = {
+  title: { absolute: title },
+  description,
+  openGraph: { title, description, type: "website", locale: "pt_BR", siteName: "KmReal" },
+  twitter: { card: "summary", title, description },
+};
+
+/** Página de vendas (pública). Quem já está logado é levado ao app pelo middleware. */
 export default function Home() {
-  // Sem sessão real nesta fase: a entrada do app é sempre o login.
-  redirect("/login");
+  return <SalesPage />;
 }
