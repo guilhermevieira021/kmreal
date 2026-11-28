@@ -4,8 +4,11 @@ import Script from "next/script";
 import { useEffect, useState, type ReactNode } from "react";
 import { ACCESS_PRICE, checkoutUrl } from "@/lib/subscription";
 
-/** Meta Pixel opcional (NEXT_PUBLIC_META_PIXEL_ID). Sem o ID, nada é carregado. */
-const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+/**
+ * Meta Pixel do KmReal (o ID é público: aparece no HTML de qualquer página com pixel).
+ * NEXT_PUBLIC_META_PIXEL_ID na Vercel substitui o padrão; "off" desliga.
+ */
+const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "1112797074926040";
 
 type Fbq = (...args: unknown[]) => void;
 const fbq: Fbq = (...args) => (window as unknown as { fbq?: Fbq }).fbq?.(...args);
