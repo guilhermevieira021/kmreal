@@ -26,7 +26,8 @@ import { formatCurrency, formatCurrencyPerKm } from "@/lib/format";
 import { PRO_PERIOD_LABEL, PRO_PRICE_LABEL, PRO_PRICE_NOTE } from "@/lib/subscription";
 import { cn } from "@/lib/utils";
 import { EXAMPLE, FAQ, GUARANTEE_DAYS, PROOF_NUMBERS, SUPPORT_URL, TESTIMONIALS } from "./content";
-import { CheckoutLink, MetaPixel } from "./tracking";
+import { MetaPixel } from "./meta-pixel";
+import { CheckoutLink } from "./tracking";
 
 const ctaClass = cn(
   buttonVariants({ size: "lg" }),

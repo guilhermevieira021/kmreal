@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CheckCircle2, KeyRound, LogIn, Mail } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { buttonVariants } from "@/components/ui/button";
-import { MetaPixel } from "@/features/landing/tracking";
+import { MetaPixel } from "@/features/landing/meta-pixel";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Pagamento recebido", robots: { index: false } };
