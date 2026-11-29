@@ -6,7 +6,8 @@ import { Check, LogOut, Mail, RefreshCw, Truck } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/format";
-import { checkoutUrl, PRO_BENEFITS, PRO_PERIOD_LABEL, PRO_PRICE_LABEL, PRO_PRICE_NOTE, type SubscriptionStatus } from "@/lib/subscription";
+import { PRO_BENEFITS, PRO_PERIOD_LABEL, PRO_PRICE_LABEL, PRO_PRICE_NOTE, type SubscriptionStatus } from "@/lib/subscription";
+import { useCheckoutHref } from "@/lib/tracking-params";
 import { cn } from "@/lib/utils";
 import type { UsageSummary } from "@/server/usage-summary";
 import { authService } from "@/services";
@@ -28,6 +29,7 @@ export function AccessGate({ email, status, summary }: AccessGateProps) {
   const router = useRouter();
   const [checking, startCheck] = useTransition();
   const [checked, setChecked] = useState(false);
+  const checkoutHref = useCheckoutHref(email || null);
 
   // Voltou do checkout (aba ficou visível de novo): o servidor confere a compra.
   useEffect(() => {
@@ -81,7 +83,7 @@ export function AccessGate({ email, status, summary }: AccessGateProps) {
       )}
       {trialEnded && (
         <Button asChild size="lg" className="w-full text-base font-bold tracking-wide">
-          <a href={checkoutUrl(email || null)} target="_blank" rel="noopener noreferrer">
+          <a href={checkoutHref} target="_blank" rel="noopener noreferrer">
             ASSINAR E CONTINUAR · {PRO_PRICE_LABEL}
             {PRO_PERIOD_LABEL}
           </a>
@@ -122,7 +124,7 @@ export function AccessGate({ email, status, summary }: AccessGateProps) {
       )}
 
       <Button asChild size="lg" className="w-full text-base font-bold tracking-wide">
-        <a href={checkoutUrl(email || null)} target="_blank" rel="noopener noreferrer">
+        <a href={checkoutHref} target="_blank" rel="noopener noreferrer">
           {trialEnded ? "ASSINAR E CONTINUAR" : ended ? "ASSINAR DE NOVO" : "ASSINAR E LIBERAR MEU ACESSO"}
         </a>
       </Button>

@@ -14,7 +14,8 @@ Página de vendas (/)  →  Checkout Cakto  →  /obrigado  →  /cadastro (mesm
 ```
 
 1. **`/`** é a página de vendas (pública). Quem já está logado vai direto ao `/dashboard`. Textos, FAQ, garantia e **depoimentos** ficam em `src/features/landing/content.ts`.
-2. O botão leva ao checkout da Cakto (`NEXT_PUBLIC_CAKTO_CHECKOUT_URL`) repassando as UTMs (`utm_*`, `src`, `sck`, `fbclid`, `gclid`) para a atribuição das campanhas.
+2. Todo link de checkout da Cakto (`NEXT_PUBLIC_CAKTO_CHECKOUT_URL`) leva o e-mail da conta (`?email=`, a Cakto preenche) e as UTMs da URL de entrada (`utm_*`, `src`, `sck`, `fbclid`, `gclid`). As UTMs ficam guardadas no aparelho por 30 dias (`src/lib/tracking-params.ts`), então a venda feita no fim do teste também é atribuída à campanha.
+   - Pixel (ID em `src/features/landing/pixel-id.ts`), carregado na página de vendas, no `/cadastro` e no `/obrigado`: `PageView`; `StartTrial` + `CompleteRegistration` no cadastro; `UsouSimulador` (calculadora), `Contact` (WhatsApp) e `CliqueAssinar` ("Já quero assinar") na página de vendas. `InitiateCheckout` e `Purchase` ficam com a Cakto (mesmo pixel configurado no produto).
 3. A Cakto confirma o pagamento pelo webhook. Ainda sem conta → o pagamento fica **pendente** (por até 30 dias) e o cliente recebe o e-mail com o link `/cadastro?email=...`.
 4. Na Cakto, configure a **página de obrigado** como `https://SEU-APP/obrigado` (se possível com `?email=` do comprador): ela explica o próximo passo e leva ao cadastro.
 5. **`/cadastro`** ("Teste grátis por 7 dias") pede só e-mail e senha. Com compra aprovada para aquele e-mail → conta paga (30 dias contados do pagamento). Sem compra → conta em **teste grátis** (`subscriptionStatus = TRIAL`, `trialEndsAt = agora + 7 dias`). Um teste por e-mail: `trialKey` (e-mail sem `+apelido` e sem pontos no Gmail) é único; repetir responde 409 `TRIAL_USED`. O cadastro dispara `StartTrial` + `CompleteRegistration` no pixel.

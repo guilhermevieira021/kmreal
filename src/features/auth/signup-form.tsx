@@ -7,6 +7,7 @@ import { TextField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/pixel";
 import { checkoutUrl } from "@/lib/subscription";
+import { trackingParams, useRememberTrackingParams } from "@/lib/tracking-params";
 import { ApiError, authService } from "@/services";
 import { validateEmail, validatePassword } from "./validation";
 
@@ -22,6 +23,8 @@ export function SignupForm() {
   const [trialUsedFor, setTrialUsedFor] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
+  // Anúncio que leva direto ao cadastro: guarda a origem para o checkout do fim do teste.
+  useRememberTrackingParams();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,7 +59,7 @@ export function SignupForm() {
         <p role="alert" className="bg-destructive/10 text-destructive rounded-xl px-4 py-3 text-sm font-medium">
           {errors.form}
           {trialUsedFor && (
-            <a href={checkoutUrl(trialUsedFor)} className="mt-2 block font-semibold underline underline-offset-2">
+            <a href={checkoutUrl(trialUsedFor, trackingParams())} className="mt-2 block font-semibold underline underline-offset-2">
               Assinar agora
             </a>
           )}

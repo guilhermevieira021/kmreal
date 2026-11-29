@@ -2,7 +2,8 @@
 
 import { Check, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { checkoutUrl, PRO_BENEFITS, PRO_PERIOD_LABEL, PRO_PRICE_LABEL, PRO_PRICE_NOTE } from "@/lib/subscription";
+import { PRO_BENEFITS, PRO_PERIOD_LABEL, PRO_PRICE_LABEL, PRO_PRICE_NOTE } from "@/lib/subscription";
+import { useCheckoutHref } from "@/lib/tracking-params";
 import { cn } from "@/lib/utils";
 import { useData } from "@/providers/data-provider";
 
@@ -24,9 +25,10 @@ export function CheckoutEmailNotice({ className }: { className?: string }) {
 /** Botão que leva ao checkout da Cakto (nova aba: o app continua aberto para confirmar a ativação). */
 export function SubscribeButton({ className }: { className?: string }) {
   const email = useData().account?.user.email;
+  const href = useCheckoutHref(email);
   return (
     <Button asChild size="lg" className={cn("w-full text-base font-bold tracking-wide", className)}>
-      <a href={checkoutUrl(email)} target="_blank" rel="noopener noreferrer">
+      <a href={href} target="_blank" rel="noopener noreferrer">
         ASSINAR O KMREAL
       </a>
     </Button>

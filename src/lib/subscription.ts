@@ -95,7 +95,7 @@ export const LIFETIME_EXPIRES_ISO = "2099-12-31T23:59:59.000Z";
 const DEFAULT_CHECKOUT_URL = "https://pay.cakto.com.br/h2mn4pv_1166691";
 
 /** Parâmetros de campanha repassados ao checkout (atribuição de vendas na Cakto). */
-const TRACKING_PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "src", "sck", "fbclid", "gclid"];
+export const TRACKING_PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "src", "sck", "fbclid", "gclid"];
 
 /**
  * Link do checkout. O e-mail da conta vai como sugestão de preenchimento (se a página da

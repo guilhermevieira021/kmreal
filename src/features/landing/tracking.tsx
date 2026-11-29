@@ -1,27 +1,22 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { ACCESS_PRICE, checkoutUrl } from "@/lib/subscription";
-
-type Fbq = (...args: unknown[]) => void;
-const fbq: Fbq = (...args) => (window as unknown as { fbq?: Fbq }).fbq?.(...args);
+import type { ReactNode } from "react";
+import { trackCustomEvent } from "@/lib/pixel";
+import { ACCESS_PRICE } from "@/lib/subscription";
+import { useCheckoutHref } from "@/lib/tracking-params";
 
 /**
- * Botão/link para o checkout da Cakto. Repassa as UTMs da página (atribuição das campanhas)
- * e dispara InitiateCheckout no pixel.
+ * Link "Já quero assinar" para o checkout da Cakto. Repassa UTMs/fbclid (atribuição das campanhas)
+ * e dispara o evento personalizado CliqueAssinar. O InitiateCheckout e o Purchase são da Cakto,
+ * que tem o mesmo pixel no checkout — disparar aqui também contaria o início de compra em dobro.
  */
 export function CheckoutLink({ className, children }: { className?: string; children: ReactNode }) {
-  const [href, setHref] = useState(() => checkoutUrl());
-
-  useEffect(() => {
-    setHref(checkoutUrl(null, window.location.search));
-  }, []);
-
+  const href = useCheckoutHref();
   return (
     <a
       href={href}
       className={className}
-      onClick={() => fbq("track", "InitiateCheckout", { value: ACCESS_PRICE, currency: "BRL" })}
+      onClick={() => trackCustomEvent("CliqueAssinar", { value: ACCESS_PRICE, currency: "BRL", origem: "pagina_vendas" })}
     >
       {children}
     </a>

@@ -1,8 +1,11 @@
+"use client";
+
 import { Clock } from "lucide-react";
-import { checkoutUrl } from "@/lib/subscription";
+import { useCheckoutHref } from "@/lib/tracking-params";
 
 /** Faixa discreta no topo do app durante o teste grátis. */
 export function TrialBanner({ daysLeft, email }: { daysLeft: number; email: string }) {
+  const href = useCheckoutHref(email);
   const remaining = daysLeft <= 1 ? "Último dia" : `Faltam ${daysLeft} dias`;
   return (
     <div className="bg-accent text-accent-foreground pt-[env(safe-area-inset-top)] text-xs font-medium">
@@ -10,7 +13,7 @@ export function TrialBanner({ daysLeft, email }: { daysLeft: number; email: stri
         <Clock className="size-3.5 shrink-0" aria-hidden />
         <span>{remaining} do seu teste grátis ·</span>
         <a
-          href={checkoutUrl(email)}
+          href={href}
           target="_blank"
           rel="noopener noreferrer"
           className="font-bold underline underline-offset-2"
