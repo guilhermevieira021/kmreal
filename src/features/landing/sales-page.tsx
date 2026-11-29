@@ -25,6 +25,7 @@ import { PRO_PERIOD_LABEL, PRO_PRICE_LABEL, TRIAL_DAYS } from "@/lib/subscriptio
 import { cn } from "@/lib/utils";
 import { EXAMPLE, FAQ, GUARANTEE_DAYS, PROOF_NUMBERS, SUPPORT_URL, TESTIMONIALS } from "./content";
 import { MetaPixel } from "./meta-pixel";
+import { AppScreens } from "./app-screens";
 import { QuickSimulator } from "./quick-simulator";
 import { CheckoutLink } from "./tracking";
 
@@ -152,6 +153,16 @@ export function SalesPage() {
         {/* Mini calculadora */}
         <section id="simulador" className="scroll-mt-16 px-4 pb-14">
           <QuickSimulator />
+        </section>
+
+        {/* Prints reais */}
+        <section className="bg-card border-y">
+          <div className="mx-auto max-w-5xl px-4 py-14">
+            <SectionTitle eyebrow="Veja o app por dentro" title="Tudo o que importa, na palma da mão" />
+            <div className="mt-10">
+              <AppScreens />
+            </div>
+          </div>
         </section>
 
         {PROOF_NUMBERS.length > 0 && (

@@ -9,7 +9,13 @@ import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
+/** Base das URLs absolutas das metas (og:image precisa de URL completa para o WhatsApp). */
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: "Controle a lucratividade real das suas viagens.",
   applicationName: APP_NAME,
