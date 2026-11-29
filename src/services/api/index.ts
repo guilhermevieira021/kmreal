@@ -90,8 +90,9 @@ export const apiAuthService: AuthService = {
   },
 
   async signUp(name, email, password) {
-    await api("/account/register", { method: "POST", json: { name, email, password } });
-    return apiAuthService.signIn(email, password);
+    const created = await api<{ trial?: boolean }>("/account/register", { method: "POST", json: { name, email, password } });
+    const session = await apiAuthService.signIn(email, password);
+    return { ...session, trial: Boolean(created?.trial) };
   },
 
   requestPasswordReset: (email) => api<void>("/account/password/forgot", { method: "POST", json: { email } }),

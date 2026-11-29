@@ -13,15 +13,12 @@ export default function LoginPage() {
       description="Entre para ver o lucro real das suas viagens"
       footer={
         <>
-          Acabou de comprar?{" "}
+          Ainda não tem conta?{" "}
           <Link href="/cadastro" className="text-foreground font-medium hover:underline">
-            Ativar meu acesso
+            Teste grátis por 7 dias
           </Link>
           <span className="mt-2 block">
-            Ainda não tem o KmReal?{" "}
-            <Link href="/" className="text-foreground font-medium hover:underline">
-              Conheça
-            </Link>
+            Acabou de comprar? Crie a conta com o mesmo e-mail da compra.
           </span>
         </>
       }

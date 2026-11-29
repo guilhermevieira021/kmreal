@@ -5,47 +5,47 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { TextField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
+import { trackEvent } from "@/lib/pixel";
+import { checkoutUrl } from "@/lib/subscription";
 import { ApiError, authService } from "@/services";
 import { validateEmail, validatePassword } from "./validation";
 
-type Errors = Partial<Record<"name" | "email" | "password" | "form", string>>;
+type Errors = Partial<Record<"email" | "password" | "form", string>>;
 
 /**
- * Ativação da compra: cria a conta com o MESMO e-mail usado no pagamento.
- * O servidor só aceita e-mails com compra aprovada (403 PURCHASE_REQUIRED).
+ * Cadastro com e-mail e senha. Sem compra → teste grátis de 7 dias (1 por e-mail).
+ * Quem já pagou usa o mesmo e-mail da compra e a conta já nasce com o acesso pago.
  */
 export function SignupForm() {
   const router = useRouter();
-  const purchaseEmail = useSearchParams().get("email") ?? "";
-  const [noPurchase, setNoPurchase] = useState(false);
+  const presetEmail = useSearchParams().get("email") ?? "";
+  const [trialUsedFor, setTrialUsedFor] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const name = String(data.get("name") ?? "").trim();
-    const email = String(data.get("email") ?? "");
+    const email = String(data.get("email") ?? "").trim().toLowerCase();
     const password = String(data.get("password") ?? "");
 
-    const nextErrors: Errors = {
-      name: name ? undefined : "Informe seu nome",
-      email: validateEmail(email),
-      password: validatePassword(password),
-    };
+    const nextErrors: Errors = { email: validateEmail(email), password: validatePassword(password) };
     setErrors(nextErrors);
     if (Object.values(nextErrors).some(Boolean)) return;
 
     setPending(true);
-    setNoPurchase(false);
+    setTrialUsedFor(null);
     try {
-      await authService.signUp(name, email.trim().toLowerCase(), password);
+      const { trial } = await authService.signUp("", email, password);
+      if (trial) trackEvent("StartTrial", { value: 0, currency: "BRL" });
+      trackEvent("CompleteRegistration", { status: trial ? "trial" : "paid" });
       router.replace("/dashboard");
       router.refresh();
     } catch (error) {
       const message = error instanceof ApiError ? error.message : "Não foi possível criar a conta. Tente de novo.";
-      setErrors(error instanceof ApiError && error.status === 409 ? { email: message } : { form: message });
-      setNoPurchase(error instanceof ApiError && error.code === "PURCHASE_REQUIRED");
+      const isConflict = error instanceof ApiError && error.status === 409 && error.code !== "TRIAL_USED";
+      setErrors(isConflict ? { email: message } : { form: message });
+      if (error instanceof ApiError && error.code === "TRIAL_USED") setTrialUsedFor(email);
       setPending(false);
     }
   }
@@ -55,24 +55,28 @@ export function SignupForm() {
       {errors.form && (
         <p role="alert" className="bg-destructive/10 text-destructive rounded-xl px-4 py-3 text-sm font-medium">
           {errors.form}
-          {noPurchase && (
-            <Link href="/#oferta" className="mt-2 block font-semibold underline underline-offset-2">
-              Ainda não comprou? Ver a oferta
-            </Link>
+          {trialUsedFor && (
+            <a href={checkoutUrl(trialUsedFor)} className="mt-2 block font-semibold underline underline-offset-2">
+              Assinar agora
+            </a>
           )}
         </p>
       )}
-      <TextField id="name" label="Nome" autoComplete="name" error={errors.name} />
       <TextField
         id="email"
-        label="E-mail usado na compra"
+        label="E-mail"
         type="email"
         autoComplete="email"
         inputMode="email"
-        defaultValue={purchaseEmail}
-        hint="O mesmo e-mail que você informou no pagamento"
+        defaultValue={presetEmail}
+        hint="Já pagou? Use o mesmo e-mail da compra."
         error={errors.email}
       />
+      {errors.email && errors.email.startsWith("Já existe") && (
+        <Link href="/login" className="text-primary-strong -mt-2 px-1 text-sm font-semibold underline underline-offset-2">
+          Entrar na minha conta
+        </Link>
+      )}
       <TextField
         id="password"
         label="Crie uma senha"
@@ -81,8 +85,8 @@ export function SignupForm() {
         hint="Mínimo de 6 caracteres"
         error={errors.password}
       />
-      <Button type="submit" size="lg" disabled={pending}>
-        {pending ? "Liberando acesso..." : "Liberar meu acesso"}
+      <Button type="submit" size="lg" className="font-bold tracking-wide" disabled={pending}>
+        {pending ? "Criando sua conta..." : "COMEÇAR MEU TESTE GRÁTIS"}
       </Button>
     </form>
   );

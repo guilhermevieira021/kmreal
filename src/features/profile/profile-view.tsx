@@ -29,6 +29,7 @@ import { getTheme } from "@/lib/themes";
 import { useTheme } from "@/providers/theme-provider";
 import { ProBadge } from "@/features/subscription/pro-lock";
 import { formatDate } from "@/lib/format";
+import { trialDaysLeft } from "@/lib/subscription";
 import { summarizeReal } from "@/lib/calculations/real-cost";
 import { formatCurrency, formatCurrencyPerKm, formatKm, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -156,7 +157,9 @@ export function ProfileView() {
           <span className={cn("text-sm", isPro ? "text-positive font-semibold" : "text-primary-strong font-semibold")}>
             {account?.subscription.lifetime
               ? "Vitalício"
-              : isPro
+              : account?.subscription.trial
+                ? `Teste grátis · ${trialDaysLeft(account.subscription.trialEndsAt)} ${trialDaysLeft(account.subscription.trialEndsAt) === 1 ? "dia" : "dias"}`
+                : isPro
                 ? `${account?.subscription.canceledAt ? "Cancelada · até" : "Ativa · renova em"} ${expiresAt ? formatDate(expiresAt.slice(0, 10)) : ""}`
                 : "Assinar"}
           </span>

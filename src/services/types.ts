@@ -45,7 +45,8 @@ export interface SettingsRepository {
 export interface AuthService {
   getSession(): Promise<Session | null>;
   signIn(email: string, password: string): Promise<Session>;
-  signUp(name: string, email: string, password: string): Promise<Session>;
+  /** `trial` = a conta entrou no teste grátis (não havia compra com este e-mail). */
+  signUp(name: string, email: string, password: string): Promise<Session & { trial: boolean }>;
   requestPasswordReset(email: string): Promise<void>;
   /** Define nova senha a partir do token recebido por e-mail. */
   resetPassword(token: string, password: string): Promise<void>;

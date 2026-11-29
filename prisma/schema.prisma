@@ -50,6 +50,8 @@ enum Plan {
 }
 
 enum SubscriptionStatus {
+  /// Teste grátis de 7 dias (sem cartão): acesso completo até trialEndsAt
+  TRIAL
   ACTIVE
   EXPIRED
   CANCELED
@@ -77,6 +79,13 @@ model User {
   /// E-mail usado no checkout da Cakto (pode diferir do login, ex.: ativação manual)
   caktoCustomerEmail    String?
   caktoOrderId          String?
+
+  // ---- Teste grátis (1 por e-mail) ----
+  trialStartedAt DateTime?
+  /// Fim do teste grátis. Fica gravado mesmo depois da assinatura (histórico)
+  trialEndsAt    DateTime?
+  /// E-mail normalizado (sem +apelido, sem pontos no Gmail): impede repetir o teste com variações do mesmo e-mail
+  trialKey       String?   @unique
 
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

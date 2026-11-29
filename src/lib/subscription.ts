@@ -3,7 +3,7 @@
  */
 
 export type Plan = "FREE" | "PRO";
-export type SubscriptionStatus = "ACTIVE" | "EXPIRED" | "CANCELED";
+export type SubscriptionStatus = "TRIAL" | "ACTIVE" | "EXPIRED" | "CANCELED";
 
 export interface SubscriptionInfo {
   /** PRO vitalício (cortesia): sem vencimento nem renovação */
@@ -16,6 +16,10 @@ export interface SubscriptionInfo {
   expiresAt: string | null;
   /** ISO — recorrência cancelada na Cakto (o acesso pago segue até expiresAt) */
   canceledAt: string | null;
+  /** Em teste grátis agora (acesso completo, ainda sem pagamento) */
+  trial: boolean;
+  /** ISO — fim do teste grátis (fica gravado depois, como histórico) */
+  trialEndsAt: string | null;
 }
 
 /** Campos mínimos para decidir o acesso (aceita o registro do banco ou o DTO da API). */
@@ -25,7 +29,13 @@ export interface AccessFields {
   status?: SubscriptionStatus | null;
   subscriptionExpiresAt?: Date | string | null;
   expiresAt?: Date | string | null;
+  trialEndsAt?: Date | string | null;
 }
+
+const toTime = (raw: Date | string | null | undefined) => {
+  if (!raw) return NaN;
+  return (raw instanceof Date ? raw : new Date(raw)).getTime();
+};
 
 /**
  * PRO só quando: plano PRO + assinatura ACTIVE + vencimento no futuro.
@@ -36,8 +46,28 @@ export function hasProAccess(user: AccessFields | null | undefined, now: Date = 
   const status = user.subscriptionStatus ?? user.status ?? null;
   const rawExpires = user.subscriptionExpiresAt ?? user.expiresAt ?? null;
   if (user.plan !== "PRO" || status !== "ACTIVE" || !rawExpires) return false;
-  const expires = rawExpires instanceof Date ? rawExpires : new Date(rawExpires);
-  return Number.isFinite(expires.getTime()) && expires.getTime() > now.getTime();
+  const expires = toTime(rawExpires);
+  return Number.isFinite(expires) && expires > now.getTime();
+}
+
+/** Teste grátis em andamento: status TRIAL + fim do teste no futuro. */
+export function isTrialActive(user: AccessFields | null | undefined, now: Date = new Date()): boolean {
+  if (!user) return false;
+  const status = user.subscriptionStatus ?? user.status ?? null;
+  const ends = toTime(user.trialEndsAt);
+  return status === "TRIAL" && Number.isFinite(ends) && ends > now.getTime();
+}
+
+/** Pode usar o app: assinatura paga vigente OU teste grátis em andamento. */
+export function hasAppAccess(user: AccessFields | null | undefined, now: Date = new Date()): boolean {
+  return hasProAccess(user, now) || isTrialActive(user, now);
+}
+
+/** Dias restantes do teste (arredonda para cima: 6h restantes = "1 dia"). */
+export function trialDaysLeft(trialEndsAt: string | Date | null | undefined, now: Date = new Date()): number {
+  const ends = toTime(trialEndsAt);
+  if (!Number.isFinite(ends)) return 0;
+  return Math.max(0, Math.ceil((ends - now.getTime()) / 86_400_000));
 }
 
 /** Venceu e precisa ser rebaixado (expiração automática). */
@@ -50,11 +80,13 @@ export const PRO_REQUIRED_EVENT = "kmreal:pro-required";
 
 /* ---------- Oferta ---------- */
 
-/** Assinatura mensal, sem plano grátis e sem teste grátis. */
+/** Assinatura mensal, com teste grátis de 7 dias (sem cartão). Não há plano grátis permanente. */
 export const ACCESS_PRICE = 37.9;
 export const PRO_PRICE_LABEL = "R$ 37,90";
 export const PRO_PERIOD_LABEL = "/mês";
 export const PRO_PRICE_NOTE = "assinatura mensal · cancele quando quiser";
+/** Teste grátis: acesso completo por 7 dias a partir do cadastro, 1 por e-mail. */
+export const TRIAL_DAYS = 7;
 /** Cada pagamento (compra ou renovação) libera 30 dias. */
 export const PRO_PERIOD_DAYS = 30;
 /** Data de vencimento usada para o acesso vitalício de cortesia (LIFETIME_PRO_EMAILS). */

@@ -35,7 +35,7 @@ interface AuthedOptions {
 }
 
 /**
- * Envolve um route handler que exige login E acesso pago (não há plano grátis): resolve a
+ * Envolve um route handler que exige login E acesso (assinatura ativa ou teste grátis): resolve a
  * sessão, entrega o userId e trata erros. Sem acesso → 403 PRO_REQUIRED. Retornos `undefined` viram 204.
  */
 export function authed<P = Record<string, never>>(

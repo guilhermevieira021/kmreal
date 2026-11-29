@@ -1,7 +1,7 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
-import { hasProAccess, isExpiredPro, PRO_PERIOD_DAYS, type SubscriptionInfo } from "@/lib/subscription";
+import { hasAppAccess, hasProAccess, isExpiredPro, isTrialActive, PRO_PERIOD_DAYS, type SubscriptionInfo } from "@/lib/subscription";
 import { getDb } from "./db";
 import { HttpError } from "./errors";
 import { grantPro, subscriptionSelect, type SubscriptionRow } from "./grant-pro";
@@ -14,6 +14,8 @@ const toInfo = (row: SubscriptionRow, lifetime = false): SubscriptionInfo => ({
   startedAt: row.subscriptionStartedAt?.toISOString() ?? null,
   expiresAt: row.subscriptionExpiresAt?.toISOString() ?? null,
   canceledAt: row.subscriptionCanceledAt?.toISOString() ?? null,
+  trial: !lifetime && isTrialActive(row),
+  trialEndsAt: row.trialEndsAt?.toISOString() ?? null,
 });
 
 /**
@@ -57,16 +59,17 @@ export async function getSubscription(userId: string): Promise<SubscriptionInfo 
     row = await db.user.findUniqueOrThrow({ where: { id: userId }, select: subscriptionSelect });
   }
 
-  return { ...toInfo(row), isPro: hasProAccess(row) };
+  // isPro = pode usar o app: assinatura paga vigente ou teste grátis em andamento.
+  return { ...toInfo(row), isPro: hasAppAccess(row) };
 }
 
 /**
- * Exige assinatura ativa numa rota da API (não há plano grátis):
+ * Exige acesso (assinatura ativa ou teste grátis) numa rota da API:
  * 403 com código próprio para a tela abrir a oferta.
  */
 export async function requirePro(userId: string): Promise<void> {
   const { isPro } = await getSubscription(userId);
-  if (!isPro) throw new HttpError(403, "Acesso não liberado. Conclua a compra para usar o KmReal.", "PRO_REQUIRED");
+  if (!isPro) throw new HttpError(403, "Acesso não liberado. Assine para continuar usando o KmReal.", "PRO_REQUIRED");
 }
 
 const DAY_MS = 86_400_000;

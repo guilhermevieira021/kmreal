@@ -14,6 +14,7 @@ export const subscriptionSelect = {
   subscriptionStartedAt: true,
   subscriptionExpiresAt: true,
   subscriptionCanceledAt: true,
+  trialEndsAt: true,
 } satisfies Prisma.UserSelect;
 
 export type SubscriptionRow = Prisma.UserGetPayload<{ select: typeof subscriptionSelect }>;
@@ -27,7 +28,8 @@ interface GrantInput {
 }
 
 /**
- * Libera/renova 30 dias de acesso. Renovação antes do vencimento soma a partir do vencimento
+ * Libera/renova 30 dias de acesso. Quem estava no teste grátis vira assinante na hora
+ * (status TRIAL → ACTIVE); os 30 dias contam do pagamento. Renovação antes do vencimento soma a partir do vencimento
  * atual (o motorista não perde dias pagos); senão, conta a partir do pagamento.
  * Um pagamento novo desfaz um cancelamento anterior (o cliente voltou a assinar).
  */

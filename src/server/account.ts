@@ -3,27 +3,53 @@ import { Prisma } from "@/generated/prisma/client";
 import { createResetToken, hashPassword, hashToken } from "./auth/password";
 import { appUrl, passwordResetMail, sendMail } from "./auth/mailer";
 import { getDb } from "./db";
+import { TRIAL_DAYS } from "@/lib/subscription";
 import { isLifetimeEmail } from "./lifetime";
 import { claimPendingPurchases, hasPendingPurchase } from "./subscription";
 import { badRequest, conflict, HttpError } from "./errors";
 
 const RESET_TTL_MS = 60 * 60 * 1000; // 1 hora
 
+const DAY_MS = 86_400_000;
+
 /**
- * Cadastro = ativação da compra. Não há plano grátis: a conta só é criada se existe uma compra
- * aprovada com este e-mail ainda sem conta (ou e-mail de cortesia em LIFETIME_PRO_EMAILS).
+ * Chave do teste grátis: o mesmo e-mail escrito de outro jeito conta como o mesmo.
+ * Minúsculas, sem "+apelido" e, no Gmail, sem pontos (joao.silva+1@gmail.com = joaosilva@gmail.com).
+ */
+export function trialKeyFor(email: string): string {
+  const [rawLocal, rawDomain = ""] = email.trim().toLowerCase().split("@");
+  let local = rawLocal.split("+")[0];
+  let domain = rawDomain;
+  if (domain === "gmail.com" || domain === "googlemail.com") {
+    local = local.replace(/\./g, "");
+    domain = "gmail.com";
+  }
+  return `${local}@${domain}`;
+}
+
+const trialUsed = () =>
+  new HttpError(
+    409,
+    "Este e-mail já usou o teste grátis. Entre na sua conta ou assine para continuar.",
+    "TRIAL_USED",
+  );
+
+/**
+ * Cadastro. Dois caminhos:
+ * - Já pagou (compra aprovada com este e-mail ainda sem conta) ou e-mail de cortesia:
+ *   cria a conta e aplica a compra — acesso pago.
+ * - Ainda não pagou: cria a conta em TESTE GRÁTIS de 7 dias (sem cartão), 1 por e-mail.
  */
 export async function registerUser(input: { name: string; email: string; password: string }) {
   const db = getDb();
   const exists = await db.user.findUnique({ where: { email: input.email }, select: { id: true } });
   if (exists) throw conflict("Já existe uma conta com este e-mail. Entre com sua senha.");
-  if (!isLifetimeEmail(input.email) && !(await hasPendingPurchase(input.email))) {
-    throw new HttpError(
-      403,
-      "Não encontramos uma compra com este e-mail. Use o mesmo e-mail do pagamento — se acabou de pagar, aguarde 1 minuto e tente de novo.",
-      "PURCHASE_REQUIRED",
-    );
-  }
+
+  const paid = isLifetimeEmail(input.email) || (await hasPendingPurchase(input.email));
+  const trialKey = trialKeyFor(input.email);
+  if (!paid && (await db.user.findUnique({ where: { trialKey }, select: { id: true } }))) throw trialUsed();
+
+  const now = new Date();
   try {
     const user = await db.user.create({
       data: {
@@ -31,14 +57,24 @@ export async function registerUser(input: { name: string; email: string; passwor
         email: input.email,
         passwordHash: await hashPassword(input.password),
         goal: { create: {} },
+        ...(paid
+          ? {}
+          : {
+              subscriptionStatus: "TRIAL" as const,
+              trialStartedAt: now,
+              trialEndsAt: new Date(now.getTime() + TRIAL_DAYS * DAY_MS),
+              trialKey,
+            }),
       },
       select: { id: true, name: true, email: true },
     });
     // Vincula o pagamento (checkout → cadastro) e libera os 30 dias pagos.
-    await claimPendingPurchases(user.id, user.email);
-    return user;
+    if (paid) await claimPendingPurchases(user.id, user.email);
+    return { ...user, trial: !paid };
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      const target = JSON.stringify(error.meta ?? {}) + error.message;
+      if (target.includes("trialKey")) throw trialUsed();
       throw conflict("Já existe uma conta com este e-mail");
     }
     throw error;

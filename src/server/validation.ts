@@ -86,11 +86,21 @@ export const settingsInputSchema = z.object({
 export const emailSchema = z.string().trim().toLowerCase().email("E-mail inválido").max(254);
 export const passwordSchema = z.string().min(6, "Mínimo de 6 caracteres").max(128);
 
-export const registerSchema = z.object({
-  name: z.string().trim().min(1, "Informe seu nome").max(80),
-  email: emailSchema,
-  password: passwordSchema,
-});
+/** "joao.silva_23@x.com" → "Joao Silva": nome provisório quando o cadastro só pede e-mail e senha. */
+export function nameFromEmail(email: string): string {
+  const words = email.split("@")[0].replace(/[0-9]+/g, " ").split(/[._+\-\s]+/).filter(Boolean);
+  const name = words.map((w) => w[0].toUpperCase() + w.slice(1)).join(" ").slice(0, 80);
+  return name || "Motorista";
+}
+
+/** Cadastro do teste grátis: só e-mail e senha (o nome é opcional). */
+export const registerSchema = z
+  .object({
+    name: z.string().trim().max(80).optional(),
+    email: emailSchema,
+    password: passwordSchema,
+  })
+  .transform((data) => ({ ...data, name: data.name || nameFromEmail(data.email) }));
 
 export const passwordResetRequestSchema = z.object({ email: emailSchema });
 export const passwordResetSchema = z.object({ token: z.string().min(20).max(200), password: passwordSchema });

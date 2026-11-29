@@ -51,6 +51,10 @@ export default async function ThankYouPage({ searchParams }: { searchParams: Pro
         </li>
       </ol>
 
+      <p className="bg-accent text-accent-foreground rounded-xl px-4 py-3 text-center text-sm font-medium">
+        Fez o teste grátis? A assinatura já caiu na sua conta: é só entrar.
+      </p>
+
       <div className="grid gap-3">
         <Link href={signupHref} className={cn(buttonVariants({ size: "lg" }), "w-full font-bold")}>
           CRIAR MINHA SENHA
