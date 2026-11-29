@@ -62,12 +62,16 @@ export const EXAMPLE = {
 
 export const FAQ: { q: string; a: string }[] = [
   {
-    q: "Como funciona a cobrança? Tem fidelidade?",
+    q: "Como funciona o teste grátis?",
+    a: "Você cria a conta só com e-mail e senha, sem cartão, e usa o KmReal completo por 7 dias. No fim do teste, se quiser continuar, assina por R$ 37,90/mês. Se não assinar, não é cobrado nada, e seus dados ficam guardados caso você volte.",
+  },
+  {
+    q: "Como funciona a cobrança depois do teste? Tem fidelidade?",
     a: "É uma assinatura de R$ 37,90 por mês, renovada automaticamente. Não tem fidelidade: você cancela quando quiser e continua usando até o fim do mês já pago.",
   },
   {
-    q: "Como recebo o acesso depois de pagar?",
-    a: "Assim que o pagamento é confirmado, você cria sua senha com o mesmo e-mail usado na compra e já entra no app. Você também recebe um e-mail com o link. Pix e cartão liberam em poucos minutos.",
+    q: "Como eu assino?",
+    a: "Dentro do app, ou no link “Já quero assinar” desta página. Use no pagamento o mesmo e-mail da sua conta: a assinatura cai na hora, sem perder nada do que você lançou. Pix e cartão liberam em poucos minutos. Assinou antes de criar a conta? Crie a conta com o e-mail da compra.",
   },
   {
     q: "Funciona no celular? Preciso instalar alguma coisa?",
@@ -87,6 +91,6 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "E se eu não gostar?",
-    a: `Você tem ${GUARANTEE_DAYS} dias de garantia. Se não for para você, pede o reembolso dentro do prazo e recebe o valor de volta.`,
+    a: `No teste grátis você não paga nada: é só não assinar. E se assinar e se arrepender, tem ${GUARANTEE_DAYS} dias de garantia para pedir o reembolso e receber o valor de volta.`,
   },
 ];

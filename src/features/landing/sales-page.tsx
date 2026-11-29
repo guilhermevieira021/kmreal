@@ -9,8 +9,6 @@ import {
   Fuel,
   Gauge,
   HeartPulse,
-  RefreshCcw,
-  Lock,
   Medal,
   ShieldCheck,
   Smartphone,
@@ -23,7 +21,7 @@ import {
 import { Logo } from "@/components/shared/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { formatCurrency, formatCurrencyPerKm } from "@/lib/format";
-import { PRO_PERIOD_LABEL, PRO_PRICE_LABEL, PRO_PRICE_NOTE } from "@/lib/subscription";
+import { PRO_PERIOD_LABEL, PRO_PRICE_LABEL, TRIAL_DAYS } from "@/lib/subscription";
 import { cn } from "@/lib/utils";
 import { EXAMPLE, FAQ, GUARANTEE_DAYS, PROOF_NUMBERS, SUPPORT_URL, TESTIMONIALS } from "./content";
 import { MetaPixel } from "./meta-pixel";
@@ -34,23 +32,20 @@ const ctaClass = cn(
   "h-auto min-h-14 w-full px-6 py-4 text-base font-bold tracking-wide whitespace-normal shadow-lg sm:w-auto",
 );
 
-function Cta({ label = `QUERO ASSINAR POR ${PRO_PRICE_LABEL}${PRO_PERIOD_LABEL.toUpperCase()}`, className }: { label?: string; className?: string }) {
+const TRIAL_CTA = `TESTAR GRÁTIS POR ${TRIAL_DAYS} DIAS`;
+const TRIAL_NOTE = `Sem cartão · Depois ${PRO_PRICE_LABEL}${PRO_PERIOD_LABEL} · Cancele quando quiser`;
+
+/** Botão principal (teste grátis → /cadastro) + link secundário para assinar direto na Cakto. */
+function Cta({ label = TRIAL_CTA, className }: { label?: string; className?: string }) {
   return (
     <div className={cn("grid justify-items-center gap-2", className)}>
-      <CheckoutLink className={ctaClass}>
+      <Link href="/cadastro" className={ctaClass}>
         {label} <ArrowRight className="size-5" aria-hidden />
+      </Link>
+      <p className="text-muted-foreground text-center text-xs font-medium text-balance">{TRIAL_NOTE}</p>
+      <CheckoutLink className="text-primary-strong mt-1 text-sm font-semibold underline underline-offset-4">
+        Já quero assinar
       </CheckoutLink>
-      <p className="text-muted-foreground flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-medium">
-        <span className="flex items-center gap-1">
-          <RefreshCcw className="size-3.5" /> Cancele quando quiser
-        </span>
-        <span className="flex items-center gap-1">
-          <ShieldCheck className="size-3.5" /> Garantia de {GUARANTEE_DAYS} dias
-        </span>
-        <span className="flex items-center gap-1">
-          <Lock className="size-3.5" /> Compra segura
-        </span>
-      </p>
     </div>
   );
 }
@@ -129,7 +124,7 @@ export function SalesPage() {
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 pt-[env(safe-area-inset-top)]">
           <Logo />
           <Link href="/login" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            Já comprei · Entrar
+            Entrar
           </Link>
         </div>
       </header>
@@ -324,15 +319,19 @@ export function SalesPage() {
         <section id="oferta" className="scroll-mt-16 px-4 pb-14">
           <div className="bg-card mx-auto max-w-xl rounded-[2rem] border-2 border-primary p-6 text-center shadow-2xl sm:p-8">
             <p className="text-primary-strong text-sm font-bold tracking-wide uppercase">Acesso completo ao KmReal</p>
-            <p className="text-muted-foreground mt-4 text-sm">Um único frete mal calculado custa mais do que um mês de KmReal.</p>
-            <p className="mt-2">
-              <span className="text-5xl font-extrabold tracking-tight tabular-nums">{PRO_PRICE_LABEL}</span>
-              <span className="text-muted-foreground text-xl font-bold">{PRO_PERIOD_LABEL}</span>
+            <p className="mt-4 text-4xl font-extrabold tracking-tight">{TRIAL_DAYS} dias grátis</p>
+            <p className="text-muted-foreground mt-1 font-medium">sem cartão de crédito</p>
+            <p className="mt-4">
+              <span className="text-muted-foreground font-semibold">depois, </span>
+              <span className="text-3xl font-extrabold tracking-tight tabular-nums">{PRO_PRICE_LABEL}</span>
+              <span className="text-muted-foreground text-lg font-bold">{PRO_PERIOD_LABEL}</span>
             </p>
-            <p className="text-muted-foreground mt-1 font-medium">{PRO_PRICE_NOTE}</p>
+            <p className="text-muted-foreground mt-1 text-sm">
+              Sem fidelidade. Um único frete mal calculado custa mais do que um mês de KmReal.
+            </p>
             <ul className="mx-auto mt-6 grid max-w-sm gap-2.5 text-left">
               {[
-                "Todos os recursos liberados, sem plano grátis limitado",
+                `${TRIAL_DAYS} dias com tudo liberado, sem cartão`,
                 "Custo e lucro real por KM",
                 "Simulador de frete antes de aceitar a carga",
                 "Saúde financeira, alertas e ranking de veículos",
@@ -348,9 +347,10 @@ export function SalesPage() {
                 </li>
               ))}
             </ul>
-            <Cta label="ASSINAR E LIBERAR MEU ACESSO" className="mt-8" />
+            <Cta className="mt-8" />
             <p className="text-muted-foreground mt-4 text-xs">
-              Depois do pagamento, crie sua senha com o mesmo e-mail da compra e entre na hora. Renovação mensal automática.
+              Crie a conta com e-mail e senha e use tudo por {TRIAL_DAYS} dias. Gostou? Assine dentro do app. Não gostou? Não
+              paga nada.
             </p>
           </div>
         </section>
@@ -360,10 +360,10 @@ export function SalesPage() {
           <div className="bg-accent text-accent-foreground flex flex-col items-center gap-4 rounded-3xl p-6 text-center sm:flex-row sm:text-left">
             <ShieldCheck className="size-14 shrink-0" />
             <div>
-              <p className="text-lg font-bold">Garantia de {GUARANTEE_DAYS} dias</p>
+              <p className="text-lg font-bold">Teste antes, pague depois</p>
               <p className="mt-1 text-sm">
-                Use o KmReal com as suas viagens. Se em {GUARANTEE_DAYS} dias achar que não é para você, peça o reembolso e
-                devolvemos 100% do valor. O risco é todo nosso.
+                Use o KmReal {TRIAL_DAYS} dias de graça com as suas viagens. E se assinar e se arrepender, você ainda tem{" "}
+                {GUARANTEE_DAYS} dias de garantia: devolvemos 100% do valor. O risco é todo nosso.
               </p>
             </div>
           </div>
@@ -401,7 +401,7 @@ export function SalesPage() {
         <p>KmReal · Lucro real para quem vive de frete</p>
         <p className="mt-2 flex justify-center gap-4">
           <Link href="/login" className="hover:underline">Entrar</Link>
-          <Link href="/cadastro" className="hover:underline">Ativar acesso</Link>
+          <Link href="/cadastro" className="hover:underline">Teste grátis</Link>
           {SUPPORT_URL && (
             <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">Suporte</a>
           )}
@@ -410,9 +410,10 @@ export function SalesPage() {
 
       {/* CTA fixo no celular */}
       <div className="bg-background/95 fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden">
-        <CheckoutLink className={cn(buttonVariants({ size: "lg" }), "w-full font-bold")}>
-          ASSINAR · {PRO_PRICE_LABEL}{PRO_PERIOD_LABEL}
-        </CheckoutLink>
+        <Link href="/cadastro" className={cn(buttonVariants({ size: "lg" }), "w-full font-bold")}>
+          {TRIAL_CTA}
+        </Link>
+        <p className="text-muted-foreground mt-1 text-center text-[11px] font-medium">{TRIAL_NOTE}</p>
       </div>
     </div>
   );
