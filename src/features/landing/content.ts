@@ -60,6 +60,12 @@ export const EXAMPLE = {
   fixed: 540,
 };
 
+/**
+ * Médias por KM usadas na mini calculadora da página de vendas (estimativa, avisada na tela).
+ * Mesmas taxas do EXEMPLO acima: 420 ÷ 1.200 km = R$ 0,35 · 540 ÷ 1.200 km = R$ 0,45.
+ */
+export const SIMULATOR_AVERAGES = { wearPerKm: 0.35, fixedPerKm: 0.45 };
+
 export const FAQ: { q: string; a: string }[] = [
   {
     q: "Como funciona o teste grátis?",

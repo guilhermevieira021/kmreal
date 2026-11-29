@@ -25,6 +25,7 @@ import { PRO_PERIOD_LABEL, PRO_PRICE_LABEL, TRIAL_DAYS } from "@/lib/subscriptio
 import { cn } from "@/lib/utils";
 import { EXAMPLE, FAQ, GUARANTEE_DAYS, PROOF_NUMBERS, SUPPORT_URL, TESTIMONIALS } from "./content";
 import { MetaPixel } from "./meta-pixel";
+import { QuickSimulator } from "./quick-simulator";
 import { CheckoutLink } from "./tracking";
 
 const ctaClass = cn(
@@ -146,6 +147,11 @@ export function SalesPage() {
             <Cta className="mt-7 lg:justify-items-start" />
           </div>
           <AppPreview />
+        </section>
+
+        {/* Mini calculadora */}
+        <section id="simulador" className="scroll-mt-16 px-4 pb-14">
+          <QuickSimulator />
         </section>
 
         {PROOF_NUMBERS.length > 0 && (
