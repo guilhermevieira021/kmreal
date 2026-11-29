@@ -42,8 +42,11 @@ export const PROOF_NUMBERS: { value: string; label: string }[] = [];
 /** Garantia legal de arrependimento em compras online (CDC art. 49). Ajuste se a Cakto estiver com outro prazo. */
 export const GUARANTEE_DAYS = 7;
 
-/** Contato de suporte exibido no rodapé e no FAQ (ex.: link do WhatsApp). Vazio = não aparece. */
-export const SUPPORT_URL = process.env.NEXT_PUBLIC_SUPPORT_URL ?? "";
+/** WhatsApp de dúvidas (botão flutuante da página de vendas), já com a mensagem pronta. */
+export const WHATSAPP_URL = `https://wa.me/5535998205377?text=${encodeURIComponent("Oi, vim pelo site do KmReal e tenho uma dúvida")}`;
+
+/** Contato de suporte exibido no rodapé. NEXT_PUBLIC_SUPPORT_URL substitui o WhatsApp acima. */
+export const SUPPORT_URL = process.env.NEXT_PUBLIC_SUPPORT_URL || WHATSAPP_URL;
 
 /**
  * Exemplo ilustrativo do problema (não é caso de cliente): 1.200 km, diesel a R$ 6,10, 5 km/l.

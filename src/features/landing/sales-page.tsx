@@ -28,6 +28,7 @@ import { MetaPixel } from "./meta-pixel";
 import { AppScreens } from "./app-screens";
 import { QuickSimulator } from "./quick-simulator";
 import { CheckoutLink } from "./tracking";
+import { WhatsAppButton } from "./whatsapp-button";
 
 const ctaClass = cn(
   buttonVariants({ size: "lg" }),
@@ -424,6 +425,8 @@ export function SalesPage() {
           )}
         </p>
       </footer>
+
+      <WhatsAppButton />
 
       {/* CTA fixo no celular */}
       <div className="bg-background/95 fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden">
